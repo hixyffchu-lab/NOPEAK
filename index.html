@@ -1,0 +1,286 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOPEAK — Ближе к вершинам</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body>
+  <header class="header">
+    <div class="logo">NOPEAK<span>.</span></div>
+    <nav>
+      <a href="#map">Карта</a>
+      <a href="#routes">Маршруты</a>
+      <a href="#about">О проекте</a>
+    </nav>
+    <button class="menu-button">Начать исследование</button>
+  </header>
+
+ 
+<main class="dashboard">
+
+  <!-- Боковая панель -->
+  <aside class="sidebar">
+    <div class="sidebar-heading">
+      <span>ИССЛЕДУЙ</span>
+      <h2>Горные маршруты</h2>
+    </div>
+
+    <div class="search-panel">
+      <input type="text" id="location-search" placeholder="Найти место...">
+      <button id="search-button">Найти</button>
+      <p id="search-status"></p>
+    </div>
+
+    <div class="my-location-panel">
+      <button id="my-location-button">📍 Моё местоположение</button>
+      <p id="my-location-status"></p>
+    </div>
+
+    <div class="favorites-panel">
+      <h3>Избранное ⭐</h3>
+      <div id="favorites-list">Пока нет избранных мест</div>
+    </div>
+
+    <div class="sidebar-routes">
+      <h3>Популярные направления</h3>
+
+      <div class="route-list">
+        <article class="route-card">
+          <h3>Медеу</h3>
+          <p>Живописная горная местность</p>
+          <div class="route-info">
+            <p>Сложность: <strong>Лёгкий</strong></p>
+            <p>Высота: <strong>1691 м</strong></p>
+            <p>Расстояние: <strong>2 км</strong></p>
+            <p>Время: <strong>1 час</strong></p>
+          </div>
+        </article>
+
+        <article class="route-card">
+          <h3>Шымбулак</h3>
+          <p>Высокогорные маршруты</p>
+          <div class="route-info">
+            <p>Сложность: <strong>Средний</strong></p>
+            <p>Высота: <strong>2260 м</strong></p>
+            <p>Расстояние: <strong>5 км</strong></p>
+            <p>Время: <strong>2–3 часа</strong></p>
+          </div>
+        </article>
+
+        <article class="route-card">
+          <h3>Большое Алматинское озеро</h3>
+          <p>Красивые виды Заилийского Алатау</p>
+          <div class="route-info">
+            <p>Сложность: <strong>Сложный</strong></p>
+            <p>Высота: <strong>2511 м</strong></p>
+            <p>Расстояние: <strong>8 км</strong></p>
+            <p>Время: <strong>4–5 часов</strong></p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Центральная часть -->
+  <section class="dashboard-center">
+
+    <div class="welcome-panel">
+      <p class="eyebrow">NOPEAK • БЛИЖЕ К ВЕРШИНАМ</p>
+      <h1>Твоё следующее приключение начинается здесь</h1>
+      <p>Изучай маршруты, оценивай условия и планируй безопасные походы.</p>
+    </div>
+
+    <section id="map" class="map-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">НАВИГАЦИЯ</p>
+          <h2>Карта маршрутов</h2>
+        </div>
+        <span class="map-status">Алматы и окрестности</span>
+      </div>
+
+      <div id="map-container"></div>
+
+      <div class="map-tools">
+        <div class="trail-controls">
+          <button id="trails-button">Показать горные тропы</button>
+          <p id="trails-status">Тропы пока не загружены</p>
+        </div>
+
+        <div class="elevation-panel">
+          <h3>Высота местности</h3>
+          <p>Нажми на точку карты, чтобы узнать высоту.</p>
+          <div id="elevation-result">Выбери точку на карте</div>
+        </div>
+
+        <div class="slope-panel">
+          <h3>Измерение уклона</h3>
+          <p>Выбери две точки на карте.</p>
+          <div id="slope-result">Ожидаем выбор двух точек</div>
+          <button id="slope-reset">Сбросить измерение</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="routes" class="section route-filters">
+      <h2>Настройки маршрутов</h2>
+
+      <div class="filter-panel">
+        <label for="difficulty-filter">Сложность:</label>
+        <select id="difficulty-filter">
+          <option value="all">Все маршруты</option>
+          <option value="Лёгкий">Лёгкие</option>
+          <option value="Средний">Средние</option>
+          <option value="Сложный">Сложные</option>
+        </select>
+      </div>
+
+      <div class="sort-panel">
+        <label for="sort-filter">Высота:</label>
+        <select id="sort-filter">
+          <option value="default">По умолчанию</option>
+          <option value="asc">Сначала низкие</option>
+          <option value="desc">Сначала высокие</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- ИИ-помощник -->
+    <section id="ai-assistant" class="feature-panel">
+      <p class="eyebrow">УМНЫЙ ПОМОЩНИК</p>
+      <h2>NOPEAK AI</h2>
+      <p>Помощник по планированию походов, маршрутам и подготовке к путешествию.</p>
+      <div id="ai-chat">
+        <div id="ai-messages">
+          <p>Привет! Я NOPEAK AI. Скоро я смогу помочь тебе подготовиться к походу.</p>
+        </div>
+        <div class="ai-input">
+          <input id="ai-question" type="text" placeholder="Задай вопрос о походе...">
+          <button id="ai-send">Отправить</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Оборудование -->
+    <section id="equipment" class="feature-panel">
+      <p class="eyebrow">ПОДГОТОВКА К ПОХОДУ</p>
+      <h2>Оборудование</h2>
+      <p>Подбор необходимого снаряжения с учётом сложности маршрута и погодных условий.</p>
+      <div id="equipment-list">
+        <p>🎒 Рюкзак</p>
+        <p>🥾 Удобная трекинговая обувь</p>
+        <p>💧 Запас воды</p>
+        <p>🧥 Тёплая одежда и защита от ветра</p>
+        <p>🔦 Фонарик</p>
+        <p>🩹 Аптечка первой помощи</p>
+        <p>🔋 Заряженный телефон и пауэрбанк</p>
+            </div>
+    </section>
+
+
+  </section>
+
+  <!-- Правая информационная панель -->
+  <!-- Правая информационная панель -->
+  <aside class="right-panel">
+
+    <section id="weather" class="info-card">
+      <p class="eyebrow">ПОГОДНЫЕ УСЛОВИЯ</p>
+      <h2>Погода в горах</h2>
+
+      <div class="weather-card">
+        <div>
+          <p class="weather-location">Алматы и окрестности</p>
+          <div id="weather-temp">Загрузка...</div>
+          <p id="weather-description">Получаем данные о погоде</p>
+        </div>
+
+        <div class="weather-details">
+          <p>Ветер: <span id="weather-wind">—</span></p>
+          <p>Влажность: <span id="weather-humidity">—</span></p>
+        </div>
+      </div>
+
+      <div id="weather-alert" class="weather-alert">
+        Проверяем погодные условия...
+    
+      </div>
+      <div class="risk-card">
+  <p class="eyebrow">ОЦЕНКА БЕЗОПАСНОСТИ</p>
+  <h3 id="risk-status">Проверяем условия...</h3>
+  <p id="risk-description">
+    Анализируем текущие погодные данные.
+  </p>
+</div>
+
+      <button id="refresh-weather">↻ Обновить погоду</button>
+      <p id="weather-update-time"></p>
+    </section>
+
+    <section class="info-card risk-card">
+      <p class="eyebrow">БЕЗОПАСНОСТЬ</p>
+      <h2>Оценка рисков</h2>
+      <p>Перед походом проверь погоду, сложность маршрута и наличие необходимого снаряжения.</p>
+      <div id="risk-status">Ожидаем данные о погоде</div>
+    </section>
+
+    
+<section id="rescue" class="info-card rescue-card">
+  <p class="eyebrow">ЭКСТРЕННАЯ СИТУАЦИЯ</p>
+  <h2>Нужна помощь?</h2>
+
+  <p>При угрозе жизни или здоровью позвони в экстренную службу.</p>
+
+  <a class="sos-button" href="tel:112">
+    SOS — ПОЗВОНИТЬ 112
+  </a>
+
+  <div class="rescue-data">
+    <h3>Данные для спасателей</h3>
+
+    <p>Определи своё местоположение, чтобы сообщить координаты спасателям.</p>
+
+    <button id="get-rescue-location">
+      📍 Определить координаты
+    </button>
+
+    <p id="rescue-coordinates">
+      Координаты пока не определены
+    </p>
+
+    <textarea
+      id="rescue-message"
+      rows="5"
+      placeholder="Дополнительная информация о происшествии..."
+    ></textarea>
+
+    <button id="copy-rescue-data">
+      Скопировать данные
+    </button>
+
+    <p id="rescue-status"></p>
+  </div>
+
+  <p class="small-note">
+    Данные можно скопировать и передать диспетчеру.
+    Автоматическая отправка спасателям не выполняется.
+  </p>
+</section>
+
+
+
+  </aside>
+
+</main>
+
+  <footer id="about">NOPEAK © 2026 — Ближе к вершинам</footer>
+
+ <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
+
