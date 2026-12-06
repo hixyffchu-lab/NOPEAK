@@ -63,8 +63,22 @@ function renderEquipment() {
 
 
 const $ = (id) => document.getElementById(id);
-const FAVORITES_KEY = "nopeak-favorites";
-let favorites = JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]");
+let favorites = [];
+
+const FAVORITE_LOCATION_UUIDS = {
+  medeu: "b5a1244a-001b-4fc6-a56a-20e58abda42c",
+  shymbulak: "9c68de49-2fcd-4815-b7c5-36186f87e92f",
+  bao: "39c2586e-5a5e-44dd-a166-addd88e2ac9e",
+  kok: "f812ecad-c0da-4852-bc3f-5a7a092417e8",
+  butakovka: "6582d21d-44db-4ab2-ad41-77c779d95588"
+};
+
+const FAVORITE_LOCATION_IDS = Object.fromEntries(
+  Object.entries(FAVORITE_LOCATION_UUIDS).map(
+    ([shortId, uuid]) => [uuid, shortId]
+  )
+);
+
 let map, markers = {}, trailLayer = false, elevationPoints = [], rescueCoords = null;
 // Построение пользовательских маршрутов
 let routeSelectionMode = false;
@@ -83,7 +97,10 @@ const markerElements = {};
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-function saveFavorites(){ localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites)); renderFavorites(); renderRoutes(); }
+function saveFavorites() {
+  renderFavorites();
+  renderRoutes();
+}
 function isFavorite(id){ return favorites.includes(id); }
 
 function initMap(){
@@ -751,17 +768,54 @@ function popupHtml(loc) {
 }
 
 
-window.toggleFavorite = function(id) {
-  favorites = isFavorite(id)
-    ? favorites.filter(x => x !== id)
-    : [...favorites, id];
+window.toggleFavorite = async function(id) {
+  if (!currentUser) {
+    alert("Войди в аккаунт, чтобы сохранять избранные места.");
+    return;
+  }
 
-  saveFavorites();
+  const locationUUID = FAVORITE_LOCATION_UUIDS[id];
 
-  const loc = locations.find(x => x.id === id);
+  if (!locationUUID) {
+    console.error("Не найден UUID локации:", id);
+    return;
+  }
 
-  if (markers[id] && loc) {
-    markers[id].getPopup().setHTML(popupHtml(loc));
+  const alreadyFavorite = isFavorite(id);
+
+  try {
+    const response = await fetch("/api/favorites", {
+      method: alreadyFavorite ? "DELETE" : "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      credentials: "same-origin",
+      body: JSON.stringify({
+        locationId: locationUUID
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Не удалось обновить избранное.");
+    }
+
+    favorites = alreadyFavorite
+      ? favorites.filter(x => x !== id)
+      : [...favorites, id];
+
+    saveFavorites();
+
+    const loc = locations.find(x => x.id === id);
+
+    if (markers[id] && loc) {
+      markers[id].getPopup().setHTML(popupHtml(loc));
+    }
+
+  } catch (error) {
+    console.error("Ошибка избранного:", error);
+    alert("Не удалось сохранить избранное. Попробуй ещё раз.");
   }
 };
 
@@ -922,23 +976,6 @@ async function showGpxRoute(startCoords = null, endCoords = null) {
   }
 }
 
-$("route-test-gpx").addEventListener("click", async () => {
-  routeSelectionMode = false;
-
-  routeStart = { lat: 43.161479, lon: 77.041217 };
-  routeEnd = { lat: 43.140150, lon: 77.008540 };
-
-  if (routeStartMarker) routeStartMarker.remove();
-  if (routeEndMarker) routeEndMarker.remove();
-
-  setRoutePoint("start", routeStart);
-  setRoutePoint("end", routeEnd);
-
-  $("route-status").textContent =
-    "Тестовые точки Кок-Жайляу установлены.";
-
-  await showGpxRoute();
-});
 
 
 
@@ -1090,10 +1127,18 @@ function renderRoutes() {
   }
 
   $("routes-list").innerHTML = items.map((route, index) => {
-    const location = locations.find(
-      loc => loc.id === route.location_id ||
-             loc.name === route.locations?.name
-    );
+    const locationIdByRoute = {
+  "39c2586e-5a5e-44dd-a166-addd88e2ac9e": "bao",
+  "6582d21d-44db-4ab2-ad41-77c779d95588": "butakovka",
+  "f812ecad-c0da-4852-bc3f-5a7a092417e8": "kok",
+  "b5a1244a-001b-4fc6-a56a-20e58abda42c": "medeu",
+  "9c68de49-2fcd-4815-b7c5-36186f87e92f": "shymbulak"
+};
+
+const location = locations.find(
+  loc => loc.id === locationIdByRoute[route.location_id] ||
+         loc.name === route.locations?.name
+);
 
     const routeKey = {
   "39c2586e-5a5e-44dd-a166-addd88e2ac9e": "lake",
@@ -1143,28 +1188,49 @@ const translated = routeKey ? t[routeKey] : null;
   }).join("") || `<p class="muted">${t.noRoutes}</p>`;
 
   $("routes-list").querySelectorAll("[data-route-index]").forEach(card => {
-    card.addEventListener("click", () => {
-      const route = items[Number(card.dataset.routeIndex)];
+  card.addEventListener("click", () => {
+    const locationId = card.dataset.location;
 
-      if (route.name.toLowerCase().includes("кок-жайляу")) {
-        showGpxRoute();
-      } else if (card.dataset.location) {
-        focusLocation(card.dataset.location);
-      }
-    });
+    if (locationId) {
+      focusLocation(locationId);
+    } else {
+      console.warn("У карточки не найдена локация:", card);
+    }
+  });
+});
+}
+
+
+
+
+function focusLocation(id) {
+  const loc = locations.find(x => x.id === id);
+
+  if (!loc || !map) {
+    console.warn("Локация не найдена:", id);
+    return;
+  }
+
+  map.flyTo({
+    center: [loc.coords[1], loc.coords[0]],
+    zoom: 14,
+    duration: 1000
+  });
+
+  const marker = markers[id];
+
+  if (marker) {
+  marker.togglePopup();
+} else {
+  console.warn("Маркер не найден для локации:", loc.name);
+}
+
+  $("map-section").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
   });
 }
 
-
-
-function focusLocation(id){
-  const loc=locations.find(x=>x.id===id);
-  if(!loc || !map) return;
-  map.flyTo({center:[loc.coords[1],loc.coords[0]],zoom:13,duration:1000});
-  const marker=markers[id];
-  if(marker) marker.togglePopup();
-  $("map-section").scrollIntoView({behavior:"smooth",block:"start"});
-}
 function searchLocation(){
   const q=$("location-search").value.trim().toLocaleLowerCase("ru");
   if(!q){$("search-status").textContent="Введи название локации.";return;}
@@ -1437,6 +1503,7 @@ function renderEquipment() {
     </div>`
   ).join("");
 }
+
 function addMessage(text, type) {
   const div = document.createElement("div");
 
@@ -1446,26 +1513,28 @@ function addMessage(text, type) {
     localStorage.getItem("nopeak-language") || "ru";
 
   const lines = String(text).split("\n");
-  const fragment = document.createDocumentFragment();
 
-  function formatInline(value) {
+  function formatInline(container, value) {
     const parts = value.split(/(\*\*.*?\*\*|\*.*?\*|`.*?`)/g);
 
     parts.forEach(part => {
       if (part.startsWith("**") && part.endsWith("**")) {
         const strong = document.createElement("strong");
         strong.textContent = part.slice(2, -2);
-        fragment.appendChild(strong);
+        container.appendChild(strong);
+
       } else if (part.startsWith("*") && part.endsWith("*")) {
         const em = document.createElement("em");
         em.textContent = part.slice(1, -1);
-        fragment.appendChild(em);
+        container.appendChild(em);
+
       } else if (part.startsWith("`") && part.endsWith("`")) {
         const code = document.createElement("code");
         code.textContent = part.slice(1, -1);
-        fragment.appendChild(code);
+        container.appendChild(code);
+
       } else {
-        fragment.appendChild(document.createTextNode(part));
+        container.appendChild(document.createTextNode(part));
       }
     });
   }
@@ -1473,29 +1542,52 @@ function addMessage(text, type) {
   lines.forEach(line => {
     const trimmed = line.trim();
 
-    if (!trimmed) {
-      fragment.appendChild(document.createElement("br"));
+    if (!trimmed) return;
+
+    // Заголовки Markdown: #, ##, ###
+    const headingMatch = trimmed.match(/^(#{1,6})\s+(.+)$/);
+
+    if (headingMatch) {
+      const heading = document.createElement("h4");
+      heading.className = "ai-message-heading";
+      formatInline(heading, headingMatch[2]);
+      div.appendChild(heading);
       return;
     }
 
-    const listMatch = trimmed.match(/^[-*•]\s+(.+)$/);
+    // Маркированные списки
+    const bulletMatch = trimmed.match(/^[-*•]\s+(.+)$/);
 
-    if (listMatch) {
+    if (bulletMatch) {
       const item = document.createElement("div");
       item.className = "ai-list-item";
-      item.textContent = "• " + listMatch[1].replace(/\*\*(.*?)\*\*/g, "$1");
-      fragment.appendChild(item);
-    } else {
-      formatInline(line);
-      fragment.appendChild(document.createElement("br"));
+      formatInline(item, bulletMatch[1]);
+      div.appendChild(item);
+      return;
     }
-  });
 
-  div.appendChild(fragment);
+    // Нумерованные списки
+    const numberMatch = trimmed.match(/^\d+[.)]\s+(.+)$/);
+
+    if (numberMatch) {
+      const item = document.createElement("div");
+      item.className = "ai-list-item";
+      formatInline(item, trimmed);
+      div.appendChild(item);
+      return;
+    }
+
+    // Обычный текст
+    const paragraph = document.createElement("div");
+    paragraph.className = "ai-message-paragraph";
+    formatInline(paragraph, trimmed);
+    div.appendChild(paragraph);
+  });
 
   $("ai-messages").appendChild(div);
   $("ai-messages").scrollTop = $("ai-messages").scrollHeight;
 }
+
 async function translateChatHistory(language) {
   const messages = [...$("ai-messages").children];
 
@@ -1606,11 +1698,14 @@ async function askAI(question, locationName = null) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        message: question,
-        language,
-        weather: nopeakCurrentWeather,
-        ...(locationName ? { locationName } : {})
-      })
+  message: question,
+  language,
+  weather: nopeakCurrentWeather,
+  ...(locationName ? { locationName } : {}),
+  ...(question.startsWith("[PREMIUM-ПЛАН]") ? {
+    premiumFeature: "trip_plan"
+  } : {})
+})
     });
 
     const data = await r.json();
@@ -1655,6 +1750,38 @@ async function initAuth() {
 }
 
 
+
+async function loadAccountFavorites() {
+  if (!currentUser) return;
+
+  const userId = currentUser.id;
+
+  try {
+    const response = await fetch("/api/favorites", {
+      method: "GET",
+      credentials: "same-origin"
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Не удалось загрузить избранное.");
+    }
+
+    if (!currentUser || currentUser.id !== userId) return;
+
+    favorites = (data.favorites || [])
+      .map(uuid => FAVORITE_LOCATION_IDS[uuid])
+      .filter(Boolean);
+
+    renderFavorites();
+    renderRoutes();
+
+  } catch (error) {
+    console.error("Ошибка загрузки избранного:", error);
+  }
+}
+
 function setUser(user) {
   currentUser = user;
 
@@ -1680,11 +1807,88 @@ function setUser(user) {
     ? user.displayName
     : guestProfileNames[lang];
 
-  $("profile-plan").textContent = "Бесплатный доступ";
+  const premiumActive =
+    user &&
+    user.plan === "premium" &&
+    user.premiumExpiresAt &&
+    new Date(user.premiumExpiresAt) > new Date();
+
+  if (premiumActive) {
+    const expiryDate = new Date(user.premiumExpiresAt)
+      .toLocaleDateString(
+        lang === "kk" ? "kk-KZ" : lang === "en" ? "en-US" : "ru-RU"
+      );
+
+    $("profile-plan").textContent =
+      `NOPEAK Premium · до ${expiryDate}`;
+  } else {
+    $("profile-plan").textContent =
+      lang === "kk" ? "Тегін қолжетімділік" :
+      lang === "en" ? "Free access" :
+      "Бесплатный доступ";
+  }
 
   $("auth-open").classList.toggle("hidden", !!user);
   $("logout-button").classList.toggle("hidden", !user);
+
+  if (user) {
+    loadAccountFavorites();
+  } else {
+    favorites = [];
+    renderFavorites();
+    renderRoutes();
+  }
 }
+
+async function activatePremium() {
+  const button = $("premium-activate");
+  const status = $("premium-status");
+
+  if (!currentUser) {
+    status.textContent = "Сначала войди в аккаунт.";
+    openModal("auth-modal");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Активируем...";
+  status.textContent = "";
+
+  try {
+    const response = await fetch("/api/premium/activate", {
+      method: "POST",
+      credentials: "same-origin"
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Не удалось активировать Premium.");
+    }
+
+    currentUser = {
+      ...currentUser,
+      plan: data.plan,
+      premiumExpiresAt: data.expiresAt
+    };
+
+    setUser(currentUser);
+
+    status.textContent =
+      "NOPEAK Premium активирован на 30 дней. Деньги не списывались.";
+
+    button.textContent = "Premium активен";
+    button.disabled = true;
+
+  } catch (error) {
+    console.error("Ошибка Premium:", error);
+    status.textContent = error.message;
+    button.disabled = false;
+    button.textContent = "Попробовать снова";
+  }
+}
+
+
 
 function openModal(id) {
   $(id).classList.remove("hidden");
@@ -1777,6 +1981,11 @@ async function logout() {
     }
 
     setUser(null);
+
+    favorites = [];
+    renderFavorites();
+    renderRoutes();
+
   } catch (error) {
     console.error("Ошибка выхода:", error);
     alert(error.message || "Не удалось выйти из аккаунта.");
@@ -1868,6 +2077,24 @@ function initEvents(){
   $("signup-tab").addEventListener("click",()=>setAuthMode("signup"));
   $("auth-form").addEventListener("submit",handleAuth);
   $("premium-open").addEventListener("click",()=>openModal("premium-modal"));
+  $("premium-activate").addEventListener("click", activatePremium);
+  $("premium-trip-plan").addEventListener("click", () => {
+  const destination = $("ai-question").value.trim();
+
+  if (!destination) {
+    $("premium-trip-status").textContent =
+      "Сначала напиши название маршрута или места в поле AI.";
+    $("ai-question").focus();
+    return;
+  }
+
+  const question =
+    `[PREMIUM-ПЛАН] Составь подробный персональный план похода для маршрута: ${destination}. Включи подготовку, экипировку, оценку сложности, рекомендации по погоде и безопасности. Используй реальные данные NOPEAK и не выдумывай отсутствующую информацию.`;
+
+  addMessage(`Создать персональный план похода: ${destination}`, "user");
+  $("premium-trip-status").textContent = "Готовлю персональный план...";
+  askAI(question);
+});
   document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>closeModal(b.dataset.close)));
   document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)closeModal(m.id);}));
 }

@@ -113,12 +113,7 @@
     <button id="route-select-points" class="button button-outline">
       Выбрать две точки
     </button>
-  </div>
 
-  <div class="route-planner-actions">
-    <button id="route-test-gpx" class="button button-outline">
-  Показать тестовый маршрут Кок-Жайляу
-</button>
     <button id="route-build" class="button button-primary">
       Построить маршрут
     </button>
@@ -178,10 +173,17 @@
       <div id="ai-messages" class="ai-messages" aria-live="polite">
         <div class="message assistant-message">Привет! Я NOPEAK AI. Помогу разобраться с маршрутами Алматы, подготовкой к походу и безопасностью в горах. Что хочешь узнать?</div>
       </div>
-      <form id="ai-form" class="ai-form">
-        <input id="ai-question" maxlength="2000" autocomplete="off" placeholder="Например: что взять на Кок-Жайляу?" required>
-        <button class="button button-primary" type="submit" id="ai-send">Отправить</button>
-      </form>
+      
+<form id="ai-form" class="ai-form">
+  <input id="ai-question" maxlength="2000" autocomplete="off" placeholder="Например: что взять на Кок-Жайляу?" required>
+  <button class="button button-primary" type="submit" id="ai-send">Отправить</button>
+</form>
+
+<button class="button button-outline full" type="button" id="premium-trip-plan">
+  ✦ Создать персональный план похода · Premium
+</button>
+<p id="premium-trip-status" class="small-note"></p>
+
       <p id="ai-status" class="small-note"></p>
     </section>
 
@@ -294,16 +296,39 @@
 </div>
 
 
+
 <div id="premium-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="premium-title">
   <div class="modal-card premium-card">
     <button class="modal-close" data-close="premium-modal" aria-label="Закрыть">×</button>
-    <p class="eyebrow">БОЛЬШЕ ВОЗМОЖНОСТЕЙ</p><h2 id="premium-title">NOPEAK Premium</h2>
-    <p>В планируемую подписку могут войти расширенные инструменты планирования, сохранённые подборки и дополнительные функции AI.</p>
-    <ul><li>Расширенные подборки маршрутов</li><li>Персональные планы подготовки</li><li>Дополнительные возможности помощника</li></ul>
-    <p class="alert">Подписка и оплата пока не подключены. Кнопка не спишет деньги.</p>
-    <button class="button button-primary full" data-close="premium-modal">Понятно</button>
+
+    <p class="eyebrow">БОЛЬШЕ ВОЗМОЖНОСТЕЙ</p>
+    <h2 id="premium-title">NOPEAK Premium</h2>
+
+    <p>Расширенные возможности для твоих горных приключений.</p>
+
+    <ul>
+      <li>Расширенные подборки маршрутов</li>
+      <li>Персональные планы подготовки</li>
+      <li>Дополнительные возможности AI-помощника</li>
+      <li>Доступ на 30 дней</li>
+    </ul>
+
+    <p class="alert">
+      Демонстрационная активация. Реального списания денег нет.
+    </p>
+
+    <p id="premium-status" class="small-note"></p>
+
+    <button id="premium-activate" class="button button-primary full">
+      Активировать Premium
+    </button>
+
+    <button class="button button-outline full" data-close="premium-modal">
+      Закрыть
+    </button>
   </div>
 </div>
+
 
 <script src="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

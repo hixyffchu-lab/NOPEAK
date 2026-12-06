@@ -187,7 +187,7 @@ async function getCurrentUser(req) {
   if (!sessions || sessions.length === 0) return null;
 
   const users = await supabaseRequest("nopeak_users", {
-    select: "id,username,display_name,created_at",
+    select: "id,username,display_name,created_at,plan,premium_expires_at",
     id: `eq.${sessions[0].user_id}`,
     limit: "1"
   });
@@ -368,7 +368,9 @@ app.get("/api/auth/me", async (req, res) => {
       user: {
         id: user.id,
         username: user.username,
-        displayName: user.display_name
+        displayName: user.display_name,
+plan: user.plan || "free",
+premiumExpiresAt: user.premium_expires_at || null
       }
     });
   } catch (error) {
@@ -378,6 +380,152 @@ app.get("/api/auth/me", async (req, res) => {
     });
   }
 });
+// Демонстрационная активация NOPEAK Premium на 30 дней
+app.post("/api/premium/activate", async (req, res) => {
+  try {
+    const user = await getCurrentUser(req);
+
+    if (!user) {
+      return res.status(401).json({
+        error: "Войди в аккаунт для подключения Premium."
+      });
+    }
+
+    const now = new Date();
+
+    if (
+      user.plan === "premium" &&
+      user.premium_expires_at &&
+      new Date(user.premium_expires_at) > now
+    ) {
+      return res.json({
+        success: true,
+        plan: "premium",
+        expiresAt: user.premium_expires_at,
+        message: "Premium уже активен."
+      });
+    }
+
+    const expiresAt = new Date(
+      now.getTime() + 30 * 24 * 60 * 60 * 1000
+    ).toISOString();
+
+    await supabaseRequest("nopeak_users", {
+      id: `eq.${user.id}`
+    }, {
+      method: "PATCH",
+      returnRepresentation: true,
+      body: {
+        plan: "premium",
+        premium_expires_at: expiresAt
+      }
+    });
+
+    res.json({
+      success: true,
+      plan: "premium",
+      expiresAt,
+      message: "NOPEAK Premium активирован на 30 дней."
+    });
+
+  } catch (error) {
+    console.error("Ошибка активации Premium:", error.message);
+    res.status(500).json({
+      error: "Не удалось активировать Premium."
+    });
+  }
+});
+
+// Получить избранное текущего пользователя
+app.get("/api/favorites", async (req, res) => {
+  try {
+    const user = await getCurrentUser(req);
+
+    if (!user) {
+      return res.status(401).json({ error: "Нужно войти в аккаунт." });
+    }
+
+    const data = await supabaseRequest("favorites", {
+      select: "location_id",
+      user_id: `eq.${user.id}`
+    });
+
+    res.json({
+      favorites: (data || []).map(item => item.location_id)
+    });
+  } catch (error) {
+    console.error("Ошибка загрузки избранного:", error.message);
+    res.status(500).json({ error: "Не удалось загрузить избранное." });
+  }
+});
+
+// Добавить место в избранное
+app.post("/api/favorites", async (req, res) => {
+  try {
+    const user = await getCurrentUser(req);
+
+    if (!user) {
+      return res.status(401).json({ error: "Нужно войти в аккаунт." });
+    }
+
+    const { locationId } = req.body || {};
+
+    if (typeof locationId !== "string") {
+      return res.status(400).json({ error: "Некорректная локация." });
+    }
+
+    const existing = await supabaseRequest("favorites", {
+      select: "id",
+      user_id: `eq.${user.id}`,
+      location_id: `eq.${locationId}`
+    });
+
+    if (!existing || existing.length === 0) {
+      await supabaseRequest("favorites", {}, {
+        method: "POST",
+        returnRepresentation: true,
+        body: {
+          user_id: user.id,
+          location_id: locationId
+        }
+      });
+    }
+
+    res.json({ success: true });
+  } catch (error) {
+    console.error("Ошибка сохранения избранного:", error.message);
+    res.status(500).json({ error: "Не удалось сохранить избранное." });
+  }
+});
+
+// Удалить место из избранного
+app.delete("/api/favorites", async (req, res) => {
+  try {
+    const user = await getCurrentUser(req);
+    const locationId = req.body?.locationId;
+
+    if (!user) {
+      return res.status(401).json({ error: "Нужно войти в аккаунт." });
+    }
+
+    if (typeof locationId !== "string") {
+      return res.status(400).json({ error: "Некорректная локация." });
+    }
+
+    await supabaseRequest("favorites", {
+      user_id: `eq.${user.id}`,
+      location_id: `eq.${locationId}`
+    }, {
+      method: "DELETE"
+    });
+
+    res.json({ success: true });
+  } catch (error) {
+    console.error("Ошибка удаления избранного:", error.message);
+    res.status(500).json({ error: "Не удалось удалить избранное." });
+  }
+});
+
 
 // ------------------------------
 // ВЫХОД
@@ -573,6 +721,31 @@ const weatherContext = weather
         error: "Сообщение слишком длинное. Максимум 2000 символов."
       });
     }
+
+    // Проверка доступа к Premium-функциям
+    const premiumFeature = req.body?.premiumFeature;
+
+    if (premiumFeature === "trip_plan") {
+      const user = await getCurrentUser(req);
+
+      if (!user) {
+        return res.status(401).json({
+          error: "Войди в аккаунт, чтобы использовать эту функцию."
+        });
+      }
+
+      const premiumActive =
+        user.plan === "premium" &&
+        user.premium_expires_at &&
+        new Date(user.premium_expires_at) > new Date();
+
+      if (!premiumActive) {
+        return res.status(403).json({
+          error: "Подробный персональный план похода доступен только пользователям NOPEAK Premium."
+        });
+      }
+    }
+
 
     if (!isNopeakTopic(`${question} ${locationName}`)) {
       return res.json({
