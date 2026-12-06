@@ -1,987 +1,929 @@
-
-/* ===== NOPEAK — NEW DESIGN ===== */
-
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{--ink:#20352a;--muted:#78877d;--green:#1f5038;--green2:#2f6a49;--lime:#c6d9a8;--paper:#f2f5f0;--line:#e2e9e1;--white:#fff;--red:#a53c35;--shadow:0 12px 35px rgba(24,53,37,.07)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:'DM Sans',sans-serif;font-size:14px}button,input,select,textarea{font:inherit}button,a{ -webkit-tap-highlight-color:transparent}a{color:inherit;text-decoration:none}.topbar{height:76px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 4.5%;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1000}.brand{font:800 26px Manrope,sans-serif;letter-spacing:-1.5px}.brand span{color:#85a96b}.topbar nav{display:flex;gap:30px;color:#617267;font-weight:600}.topbar nav a:hover{color:var(--green)}.account-actions{display:flex;align-items:center;gap:10px}.account-label{color:var(--muted);font-size:12px}.layout{display:grid;grid-template-columns:260px minmax(400px,1fr) 285px;gap:20px;max-width:1680px;margin:22px auto;padding:0 24px;align-items:start}.sidebar{background:#173729;color:#fff;border-radius:18px;padding:24px 19px;position:sticky;top:96px}.sidebar-intro{padding:8px 4px 22px}.sidebar h1{font:800 25px/1.2 Manrope;margin:12px 0}.sidebar-intro>p:last-child{color:#c0d0c5;line-height:1.6;font-size:12px}.eyebrow{font-size:9px;letter-spacing:1.7px;font-weight:700;color:#8ca78d;margin:0 0 9px}.sidebar .eyebrow{color:#b9d0a0}.side-section{border-top:1px solid #ffffff20;padding:18px 2px}.side-section h2{font:700 14px Manrope;margin:0 0 13px}.search-row{display:flex;background:#fff;border-radius:9px;padding:4px}.search-row input{border:0;outline:0;min-width:0;width:100%;padding:8px;color:var(--ink)}.search-row button{border:0;background:var(--lime);border-radius:7px;width:36px;font-size:21px}.small-note{font-size:11px;color:var(--muted);line-height:1.5;min-height:14px}.sidebar .small-note{color:#b6c7bb}.button{border:0;border-radius:9px;padding:10px 14px;font-weight:700;font-size:12px;cursor:pointer;transition:.2s}.button:hover{transform:translateY(-1px);filter:brightness(1.04)}.button-primary{background:var(--green);color:white}.button-light{background:#edf3ec;color:var(--green)}.button-outline{background:transparent;border:1px solid #cbd8cb;color:var(--green)}.sidebar .button-outline{border-color:#789281;color:#fff}.button-premium{background:#dce9c9;color:#26432f;margin-top:12px}.button-danger{background:var(--red);color:#fff;text-align:center}.full{width:100%;display:block;margin-top:9px}.section-heading{display:flex;justify-content:space-between;align-items:center}.section-heading span{background:#dce8d7;color:var(--green);padding:3px 8px;border-radius:20px;font-size:11px}.favorites-list{display:grid;gap:7px}.favorite-item{border:1px solid #ffffff25;border-radius:8px;padding:8px 9px;background:#ffffff0a;color:white;text-align:left;cursor:pointer;font-size:11px}.muted{color:var(--muted);font-size:12px;line-height:1.6}.profile-card{display:flex;align-items:center;gap:10px}.profile-avatar{width:34px;height:34px;border-radius:50%;background:#c6d9a8;color:#173729;display:grid;place-items:center;font-weight:800}.profile-card strong{font-size:12px}.profile-card p{margin:3px 0 0;color:#b7c9bd;font-size:10px}.main-content,.rightbar{display:grid;gap:18px}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:21px;box-shadow:var(--shadow);min-width:0}.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.panel h2{font:800 20px Manrope;margin:0;letter-spacing:-.5px}.panel-heading .eyebrow{margin-bottom:5px}.live-label,.ai-tag{font-size:10px;color:var(--green);background:#eef4e9;border-radius:20px;padding:7px 10px;white-space:nowrap}.live-label i{display:inline-block;width:6px;height:6px;background:#6da66b;border-radius:50%;margin-right:5px}#map-container{height:430px;border-radius:12px;overflow:hidden;background:#e4ebe2;z-index:1}.map-toolbar{display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}.terrain-results{display:flex;gap:25px;align-items:center;border-top:1px solid var(--line);margin-top:14px;padding-top:13px}.terrain-results div{display:grid;gap:4px}.terrain-results span{font-size:10px;color:var(--muted)}.terrain-results strong{font-size:12px}.text-button{background:none;border:0;color:var(--green2);font-size:11px;font-weight:700;cursor:pointer}.filters{display:flex;gap:7px}.filters select{border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--ink);background:#fff;font-size:11px;max-width:150px}.routes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.route-card{border:1px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;transition:.2s}.route-card:hover{border-color:#9eb69b;transform:translateY(-2px)}.route-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.route-card h3{font:700 14px Manrope;margin:10px 0 7px}.route-card p{font-size:11px;color:var(--muted);line-height:1.5;margin:0}.route-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;color:#5d7464;font-size:10px}.difficulty{font-size:9px;border-radius:20px;padding:5px 8px;background:#eef4e9;color:#416a43}.difficulty.hard{background:#faece9;color:#9d4b3f}.difficulty.medium{background:#f6f1df;color:#89713c}.favorite-toggle{border:0;background:none;color:#829183;font-size:19px;cursor:pointer}.favorite-toggle.active{color:#b77b44}.ai-panel{background:#fbfdf9}.ai-messages{height:230px;overflow-y:auto;border:1px solid var(--line);border-radius:11px;background:#fff;padding:13px;display:flex;flex-direction:column;gap:9px;margin:14px 0}.message{max-width:90%;padding:10px 12px;border-radius:11px;font-size:12px;line-height:1.55;white-space:pre-wrap}.assistant-message{background:#edf3e9;align-self:flex-start}.user-message{background:#1f5038;color:#fff;align-self:flex-end}.ai-form{display:flex;gap:8px}.ai-form input{min-width:0;flex:1;border:1px solid var(--line);border-radius:9px;padding:12px;outline-color:#9dbb92}.equipment-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.equipment-item{background:#f4f7f1;border-radius:10px;padding:13px;font-size:11px}.equipment-item strong{display:block;margin-bottom:5px}.weather-panel{background:#1c4432;color:#fff;border:0}.weather-panel .eyebrow{color:#bfd2ae}.weather-main{display:grid;gap:3px;margin:12px 0 20px}.weather-main strong{font:800 46px Manrope}.weather-main span{font-size:12px;color:#d0dfd4}.weather-details{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid #ffffff25;padding-top:14px}.weather-details div{display:grid;gap:5px}.weather-details span{font-size:10px;color:#c0d1c4}.weather-details strong{font-size:13px}.weather-footer{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ffffff25;margin-top:14px;padding-top:10px;font-size:9px;color:#c0d1c4}.weather-footer .text-button{color:#dce9c9}.alert{background:#fff1e7;color:#8c4d28;border-radius:8px;padding:9px;font-size:11px;line-height:1.5}.safety-panel h2,.rescue-panel h2{font-size:17px;margin-bottom:9px}.safety-panel>p:not(.eyebrow),.rescue-panel>p:not(.eyebrow){font-size:11px;line-height:1.6;color:var(--muted)}.safety-list{padding-left:17px;color:#66776b;font-size:11px;line-height:2}.rescue-panel textarea{width:100%;resize:vertical;border:1px solid var(--line);border-radius:8px;padding:9px;margin-top:10px;font-size:11px}.disclaimer{font-size:9px!important;color:#89968d!important;line-height:1.5}.hidden{display:none!important}footer{display:flex;justify-content:space-between;gap:18px;align-items:center;padding:24px 5%;color:#75847a;font-size:10px;border-top:1px solid var(--line);background:#fff}footer strong{font:800 17px Manrope;color:var(--green)}.modal{position:fixed;inset:0;background:#0d1c16b8;display:grid;place-items:center;padding:18px;z-index:2000}.modal-card{position:relative;background:#fff;border-radius:16px;padding:28px;width:min(100%,420px);box-shadow:0 20px 80px #0003}.modal-card h2{font:800 23px Manrope;margin:0 0 18px}.modal-close{position:absolute;right:15px;top:12px;border:0;background:none;font-size:25px;cursor:pointer;color:#6b786e}.auth-tabs{display:flex;background:#eff3ed;padding:4px;border-radius:9px;margin-bottom:17px}.auth-tabs button{width:50%;border:0;background:none;padding:9px;border-radius:7px;cursor:pointer;color:#68766b}.auth-tabs button.active{background:#fff;color:var(--green);font-weight:700;box-shadow:0 2px 7px #0000000d}.modal-card label{display:grid;gap:6px;font-size:11px;font-weight:700;margin:12px 0}.modal-card input{border:1px solid var(--line);border-radius:8px;padding:11px;outline-color:#9dbb92}.premium-card ul{font-size:12px;line-height:2;color:#56685b}.leaflet-popup-content-wrapper{border-radius:10px}.popup-title{font:700 14px Manrope;margin-bottom:5px}.popup-meta{font-size:11px;line-height:1.6}.popup-fav{margin-top:8px;border:0;border-radius:6px;background:#eaf1e4;padding:6px 9px;color:#245138;cursor:pointer;font-size:10px}
+@media(max-width:1200px){.layout{grid-template-columns:230px minmax(350px,1fr)}.rightbar{grid-column:2;grid-template-columns:repeat(2,minmax(0,1fr))}.rescue-panel{grid-column:span 2}.sidebar{top:92px}}
+@media(max-width:800px){.topbar{height:auto;min-height:66px;padding:12px 4%;flex-wrap:wrap;gap:10px}.topbar nav{order:3;width:100%;overflow:auto;gap:18px;padding:5px 0}.layout{display:flex;flex-direction:column;padding:0 12px;margin:12px auto}.sidebar,.main-content,.rightbar{width:100%;position:static}.sidebar{order:0}.main-content{order:1}.rightbar{order:2;display:grid;grid-template-columns:1fr 1fr}.rescue-panel{grid-column:span 2}#map-container{height:350px}footer{flex-wrap:wrap}.account-label{display:none}}
+@media(max-width:520px){.panel{padding:15px}.panel-heading{align-items:flex-start;flex-direction:column}.filters{width:100%}.filters select{flex:1;max-width:none}.routes-grid{grid-template-columns:1fr}.rightbar{grid-template-columns:1fr}.rescue-panel{grid-column:auto}.equipment-grid{grid-template-columns:repeat(2,1fr)}.ai-form{flex-direction:column}.ai-form .button{width:100%}#map-container{height:300px}.terrain-results{gap:12px;flex-wrap:wrap}.topbar nav{font-size:12px}}
+/* Подсветка выбранной кнопки навигации */
+.route-planner .button.is-selected {
+  background: #a8c78c !important;
+  color: #12251d !important;
+  border-color: #a8c78c !important;
+  box-shadow: 0 0 12px rgba(168, 199, 140, 0.35);
 }
-
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  font-family: Arial, sans-serif;
-  background: #f4f6f3;
-  color: #26352d;
-}
-
-button, input, select {
-  font: inherit;
-}
-
-button {
+/* Переключатель языка */
+.language-select {
+  background: #1b3026;
+  color: #ffffff;
+  border: 1px solid rgba(168, 199, 140, 0.5);
+  border-radius: 8px;
+  padding: 9px 10px;
+  font-weight: 700;
   cursor: pointer;
-  transition: 0.2s ease;
-}
-
-button:hover {
-  transform: translateY(-1px);
-}
-
-.header {
-  height: 76px;
-  padding: 0 35px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: #ffffff;
-  border-bottom: 1px solid #e5eae5;
-}
-
-.logo {
-  color: #244b37;
-  font-size: 27px;
-  font-weight: 800;
-  letter-spacing: 3px;
-}
-
-.logo span {
-  color: #e58b43;
-}
-
-nav {
-  display: flex;
-  gap: 30px;
-}
-
-nav a {
-  color: #56665b;
-  text-decoration: none;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-nav a:hover {
-  color: #e58b43;
-}
-
-.menu-button,
-.main-button {
-  background: #244b37;
-  color: white;
-  border: none;
-  padding: 13px 21px;
-  border-radius: 9px;
-  font-weight: bold;
-  text-decoration: none;
-}
-
-.hero {
-  padding: 55px 7%;
-  background:
-    linear-gradient(90deg, rgba(19,47,33,.92), rgba(19,47,33,.55)),
-    url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1800");
-  background-size: cover;
-  background-position: center;
-  color: white;
-}
-
-.hero h1 {
-  font-size: clamp(36px, 5vw, 64px);
-  line-height: 1.1;
-  margin-bottom: 20px;
-}
-
-.hero h1 span {
-  color: #e9a15e;
-}
-
-.description {
-  max-width: 500px;
-  color: #e0e8e1;
-  line-height: 1.7;
-  margin-bottom: 25px;
-}
-
-.eyebrow {
-  color: #df914e;
-  letter-spacing: 2px;
-  font-size: 11px;
-  font-weight: bold;
-  margin-bottom: 12px;
-}
-
-.dashboard {
-  display: grid;
-  grid-template-columns: 270px minmax(400px, 1fr) 310px;
-  gap: 20px;
-  padding: 22px;
-  max-width: 1800px;
-  margin: auto;
-  align-items: start;
-}
-
-.sidebar {
-  background: #244b37;
-  color: white;
-  padding: 23px;
-  border-radius: 15px;
-  min-width: 0;
-}
-
-.sidebar-heading {
-  margin-bottom: 22px;
-}
-
-.sidebar-heading span {
-  color: #b8d0bd;
-  font-size: 10px;
-  letter-spacing: 2px;
-}
-
-.sidebar-heading h2 {
-  font-size: 22px;
-  margin-top: 8px;
-}
-
-.sidebar h3 {
-  margin-bottom: 14px;
-  font-size: 16px;
-}
-
-.sidebar .search-panel,
-.sidebar .favorites-panel {
-  background: rgba(255,255,255,.08);
-  border: 1px solid rgba(255,255,255,.12);
-}
-
-.sidebar .route-card {
-  background: rgba(255,255,255,.09);
-  border: 1px solid rgba(255,255,255,.13);
-  padding: 17px;
-  margin-bottom: 12px;
-  border-radius: 11px;
-  min-height: auto;
-}
-
-.sidebar .route-card h3 {
-  color: #f2b475;
-}
-
-.sidebar .route-card p {
-  color: #e0e9e2;
-}
-
-.sidebar .route-info {
-  border-color: rgba(255,255,255,.2);
-}
-
-.sidebar .route-info strong {
-  color: #f2b475;
-}
-
-.sidebar .favorites-panel h3 {
-  color: #f2b475;
-}
-
-.sidebar .favorite-item {
-  color: white;
-  border-color: rgba(255,255,255,.15);
-}
-
-.sidebar .favorite-item button {
-  color: #f2b475;
-}
-
-.sidebar .favorite-add {
-  color: #f2b475;
-  border-color: #f2b475;
-}
-
-.sidebar .my-location-panel {
-  margin-bottom: 22px;
-}
-
-.sidebar #my-location-button {
-  width: 100%;
-  background: #e69a59;
-  color: #26352d;
-}
-
-.search-panel {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 9px;
-  margin: 15px 0;
-  padding: 14px;
-  border-radius: 12px;
-  background: white;
-  border: 1px solid #e5eae5;
-}
-
-#location-search {
-  width: 100%;
-  min-width: 0;
-  padding: 12px;
-  border: 1px solid #dce4dc;
-  border-radius: 8px;
-  background: white;
-  color: #26352d;
-}
-
-#search-button {
-  width: 100%;
-  padding: 11px;
-  background: #e69a59;
-  color: #26352d;
-  border: none;
-  border-radius: 8px;
-  font-weight: bold;
-}
-
-#search-status {
-  width: 100%;
-  font-size: 12px;
-}
-
-.my-location-panel {
-  margin: 15px 0;
-}
-
-#my-location-button {
-  padding: 12px 15px;
-  background: #244b37;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-weight: bold;
-}
-
-#my-location-status {
-  margin-top: 9px;
-  font-size: 12px;
-}
-
-.favorites-panel {
-  margin: 18px 0;
-  padding: 17px;
-  background: white;
-  border: 1px solid #e5eae5;
-  border-radius: 12px;
-}
-
-.favorite-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  padding: 11px 0;
-  border-bottom: 1px solid #e5eae5;
-  color: #26352d;
-}
-
-.favorite-item button {
-  background: transparent;
-  border: none;
-  color: #df914e;
-  font-size: 18px;
-}
-
-.favorite-add {
-  margin-top: 10px;
-  padding: 8px 12px;
-  border: 1px solid #244b37;
-  border-radius: 7px;
-  background: transparent;
-  color: #244b37;
-}
-
-.dashboard-center {
-  min-width: 0;
-}
-
-.welcome-panel {
-  padding: 25px 28px;
-  margin-bottom: 20px;
-  background: #ffffff;
-  border: 1px solid #e5eae5;
-  border-radius: 15px;
-}
-
-.welcome-panel h1 {
-  color: #244b37;
-  font-size: clamp(25px, 3vw, 38px);
-  line-height: 1.2;
-  margin-bottom: 12px;
-}
-
-.welcome-panel p:last-child {
-  color: #758278;
-  line-height: 1.6;
-}
-
-.map-section,
-.section,
-.feature-panel {
-  background: white;
-  padding: 22px;
-  border: 1px solid #e5eae5;
-  border-radius: 15px;
-  margin-bottom: 20px;
-}
-
-.section-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 18px;
-}
-
-.section-heading h2,
-.section h2,
-.feature-panel h2 {
-  color: #244b37;
-  font-size: 23px;
-}
-
-.map-status {
-  color: #758278;
-  font-size: 12px;
-}
-
-#map-container {
-  height: 510px;
-  width: 100%;
-  background: #dce6df;
-  border-radius: 12px;
-  overflow: hidden;
-  z-index: 1;
-}
-
-.map-tools {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-top: 15px;
-}
-
-.trail-controls {
-  grid-column: 1 / -1;
-}
-
-#trails-button,
-#slope-reset,
-#refresh-weather,
-#copy-rescue-data {
-  padding: 11px 16px;
-  background: #244b37;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-weight: bold;
-}
-
-#trails-status {
-  margin-top: 9px;
-  color: #758278;
-  font-size: 13px;
-}
-
-.elevation-panel,
-.slope-panel {
-  margin-top: 0;
-  padding: 17px;
-  background: #f4f6f3;
-  border: 1px solid #e5eae5;
-  border-radius: 11px;
-}
-
-.elevation-panel h3,
-.slope-panel h3 {
-  color: #244b37;
-  margin-bottom: 10px;
-}
-
-.elevation-panel p,
-.slope-panel p {
-  color: #758278;
-  font-size: 13px;
-  margin-bottom: 12px;
-  line-height: 1.5;
-}
-
-#elevation-result,
-#slope-result {
-  font-size: 16px;
-  color: #244b37;
-  font-weight: bold;
-  margin-bottom: 12px;
-}
-
-.route-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 15px;
-  align-items: center;
-}
-
-.route-filters h2 {
-  width: 100%;
-  margin-bottom: 0;
-}
-
-.filter-panel,
-.sort-panel {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin: 0;
-}
-
-.filter-panel label,
-.sort-panel label {
-  color: #56665b;
-  font-size: 13px;
-  font-weight: bold;
-}
-
-#difficulty-filter,
-#sort-filter {
-  padding: 10px;
-  background: #f4f6f3;
-  color: #26352d;
-  border: 1px solid #dce4dc;
-  border-radius: 8px;
-}
-
-.route-list {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-}
-
-.route-card {
-  background: #f4f6f3;
-  border: 1px solid #e1e8e1;
-  padding: 18px;
-  border-radius: 12px;
-  min-height: 150px;
-}
-
-.route-card h3 {
-  color: #244b37;
-  margin-bottom: 10px;
-}
-
-.route-card p {
-  color: #758278;
-  line-height: 1.6;
-  font-size: 13px;
-}
-
-.route-info {
-  margin-top: 13px;
-  padding-top: 10px;
-  border-top: 1px solid #dce4dc;
-}
-
-.route-info p {
-  color: #657369;
-  margin: 7px 0;
-  font-size: 12px;
-}
-
-.route-info strong {
-  color: #244b37;
-}
-
-.right-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-width: 0;
-}
-
-.info-card {
-  padding: 21px;
-  background: white;
-  border: 1px solid #e5eae5;
-  border-radius: 14px;
-}
-
-.info-card h2 {
-  color: #244b37;
-  font-size: 21px;
-  margin-bottom: 17px;
-}
-
-.weather-card {
-  background: #f4f6f3;
-  border: 1px solid #e5eae5;
-  border-radius: 12px;
-  padding: 17px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 15px;
-}
-
-.weather-location {
-  color: #758278;
-  margin-bottom: 10px;
-  font-size: 13px;
-}
-
-#weather-temp {
-  font-size: 43px;
-  font-weight: bold;
-  color: #244b37;
-  margin-bottom: 8px;
-}
-
-#weather-description {
-  color: #758278;
-  font-size: 13px;
-}
-
-.weather-details {
-  color: #56665b;
-  line-height: 2;
-  font-size: 13px;
-}
-
-.weather-alert {
-  margin-top: 13px;
-  padding: 13px;
-  border-radius: 9px;
-  background: #edf3e9;
-  border: 1px solid #b9d1b0;
-  color: #315a38;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.weather-alert.warning {
-  background: #fff3df;
-  border-color: #e8c38b;
-  color: #80531d;
-}
-
-.weather-alert.danger {
-  background: #fff0ef;
-  border-color: #e3a6a1;
-  color: #9a3732;
-}
-
-#refresh-weather {
-  width: 100%;
-  margin-top: 13px;
-}
-
-#weather-update-time {
-  margin-top: 9px;
-  font-size: 11px;
-  color: #879289;
-}
-
-.risk-card p,
-.rescue-card p,
-.rescue-data p {
-  color: #758278;
-  font-size: 13px;
-  line-height: 1.6;
-}
-
-#risk-status {
-  margin-top: 15px;
-  padding: 12px;
-  border-radius: 8px;
-  background: #edf3e9;
-  color: #315a38;
-  font-size: 13px;
-}
-
-.sos-button {
-  display: block;
-  text-align: center;
-  margin-top: 17px;
-  padding: 15px;
-  background: #c94c43;
-  color: white;
-  border-radius: 9px;
-  text-decoration: none;
-  font-weight: bold;
-  letter-spacing: 1px;
-}
-
-.sos-button:hover {
-  background: #a93730;
-}
-
-.small-note {
-  margin-top: 12px;
-  font-size: 11px !important;
-}
-
-#rescue-coordinates {
-  margin: 13px 0;
-  padding: 12px;
-  background: #f4f6f3;
-  border-radius: 8px;
-  color: #244b37;
-  font-size: 13px;
-}
-
-#copy-rescue-data {
-  width: 100%;
-}
-
-.feature-panel p:not(.eyebrow) {
-  color: #758278;
-  line-height: 1.6;
-  font-size: 14px;
-  margin: 12px 0;
-}
-
-#ai-chat,
-#equipment-list {
-  background: #f4f6f3;
-  border-radius: 11px;
-  padding: 15px;
-  margin-top: 15px;
-}
-
-#ai-messages {
-  color: #56665b;
-  line-height: 1.6;
-  font-size: 14px;
-}
-
-.ai-input {
-  display: flex;
-  gap: 8px;
-  margin-top: 14px;
-}
-
-#ai-question {
-  flex: 1;
-  min-width: 0;
-  padding: 12px;
-  border: 1px solid #dce4dc;
-  border-radius: 8px;
-}
-
-#ai-send {
-  padding: 11px 14px;
-  background: #244b37;
-  color: white;
-  border: none;
-  border-radius: 8px;
-}
-
-#equipment-list p {
-  padding: 9px 0;
-  border-bottom: 1px solid #e1e8e1;
-  color: #56665b;
-}
-
-footer {
-  padding: 30px;
-  text-align: center;
-  color: #758278;
-  border-top: 1px solid #e5eae5;
-  background: white;
-}
-
-/* Адаптация под планшеты и телефоны */
-
-@media (max-width: 1150px) {
-  .dashboard {
-    grid-template-columns: 240px minmax(0, 1fr);
-  }
-
-  .right-panel {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 760px) {
-  .header {
-    height: auto;
-    padding: 18px;
-    flex-wrap: wrap;
-    gap: 15px;
-  }
-
-  nav {
-    flex-wrap: wrap;
-    gap: 14px;
-  }
-
-  .dashboard {
-    display: flex;
-    flex-direction: column;
-    padding: 12px;
-  }
-
-  .sidebar,
-  .dashboard-center,
-  .right-panel {
-    width: 100%;
-  }
-
-  .right-panel {
-    display: flex;
-  }
-
-  .map-tools {
-    grid-template-columns: 1fr;
-  }
-
-  .route-list {
-    grid-template-columns: 1fr;
-  }
-
-  #map-container {
-    height: 350px;
-  }
-
-  .welcome-panel,
-  .map-section,
-  .section,
-  .feature-panel,
-  .info-card {
-    padding: 17px;
-  }
-
-  .section-heading {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .ai-input {
-    flex-direction: column;
-  }
-
-  #ai-send {
-    width: 100%;
-  }
-
-  .route-filters {
-    align-items: stretch;
-  }
-
-  .filter-panel,
-  .sort-panel {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  #difficulty-filter,
-  #sort-filter {
-    width: 100%;
-  }
-}
-
-/* NOPEAK AI */
-.ai-section {
-  background: #ffffff;
-  border: 1px solid #e3e9e4;
-  border-radius: 16px;
-  padding: 24px;
-  margin-top: 24px;
-  box-shadow: 0 4px 16px rgba(30, 60, 40, 0.05);
-}
-
-.ai-header h2 {
-  color: #173f2b;
-  font-size: 25px;
-  margin: 8px 0;
-}
-
-.ai-header > p:last-child {
-  color: #718078;
-  font-size: 14px;
-}
-
-
-.ai-messages {
-  background: #f3f7f3;
-  border: 1px solid #e3ebe3;
-  border-radius: 18px;
-  padding: 20px;
-  min-height: 100px;
-  margin: 18px 0;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.ai-message {
-  background: #ffffff;
-  color: #244b34;
-  padding: 15px 18px;
-  border-radius: 5px 18px 18px 18px;
-  line-height: 1.65;
-  max-width: 85%;
-  font-size: 14px;
-  border: 1px solid #e2ebe3;
-  box-shadow: 0 3px 10px rgba(36, 75, 52, 0.05);
-  overflow-wrap: break-word;
-}
-
-
-.ai-input-area {
-  display: flex;
-  gap: 10px;
-}
-
-.ai-input-area input {
-  flex: 1;
-  min-width: 0;
-  padding: 13px;
-  border: 1px solid #d8e1d9;
-  border-radius: 9px;
   outline: none;
 }
 
-.ai-input-area input:focus {
-  border-color: #34764d;
+.language-select option {
+  background: #1b3026;
+  color: #ffffff;
 }
-
-.ai-input-area button {
-  background: #214f35;
-  color: white;
-  border: none;
-  border-radius: 9px;
-  padding: 0 20px;
-  cursor: pointer;
-}
-
-.ai-input-area button:hover {
-  background: #316b48;
-}
-
-@media (max-width: 500px) {
-  .ai-input-area {
-    flex-direction: column;
-  }
-
-  .ai-input-area button {
-    padding: 13px;
-  }
-}
-.ai-user-message {
-  background: #214f35;
-  color: white;
-  margin-left: auto;
-}
-
-/* Индикатор погодного риска */
-.risk-card {
-  background: #f4f7f4;
-  border: 1px solid #e1e9e2;
+/* Переключатель дневной и ночной темы */
+.theme-toggle {
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(168, 199, 140, 0.35);
   border-radius: 12px;
-  padding: 16px;
-  margin-top: 15px;
-}
-
-.risk-card h3 {
+  background: rgba(168, 199, 140, 0.12);
+  color: #ffffff;
   font-size: 19px;
-  margin: 8px 0;
-}
-
-.risk-card p:last-child {
-  color: #68766d;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.risk-low {
-  color: #23834b;
-}
-
-.risk-medium {
-  color: #c18420;
-}
-
-.risk-high {
-  color: #c0392b;
-}
-
-/* Блок экстренной помощи */
-.rescue-data {
-  margin-top: 20px;
-  padding: 16px;
-  background: #f4f7f4;
-  border: 1px solid #e1e9e2;
-  border-radius: 14px;
-}
-
-.rescue-data h3 {
-  margin-bottom: 10px;
-  font-size: 17px;
-  color: #263b30;
-}
-
-.rescue-data p {
-  font-size: 13px;
-  line-height: 1.5;
-  color: #68766d;
-}
-
-.rescue-data button {
-  width: 100%;
-  margin-top: 12px;
-  padding: 12px;
-  border: none;
-  border-radius: 9px;
-  background: #244c38;
-  color: white;
-  font-weight: 600;
   cursor: pointer;
-  transition: 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: 0.25s ease;
 }
 
-.rescue-data button:hover {
-  background: #183827;
+.theme-toggle:hover {
+  background: rgba(168, 199, 140, 0.25);
+  transform: scale(1.05);
+}
+/* =========================
+   NOPEAK — ДНЕВНАЯ ТЕМА
+========================= */
+
+body.light-theme {
+  background: #f1f5ef;
+  color: #26352b;
 }
 
-#rescue-coordinates {
-  margin-top: 12px;
-  font-weight: 600;
-  color: #244c38;
-  overflow-wrap: anywhere;
+body.light-theme .topbar {
+  background: #ffffff;
+  border-bottom: 1px solid #dce5d9;
 }
 
-#rescue-message {
-  width: 100%;
-  margin-top: 12px;
-  padding: 12px;
-  border: 1px solid #d8e1da;
-  border-radius: 9px;
-  resize: vertical;
-  font: inherit;
-  box-sizing: border-box;
+body.light-theme .brand,
+body.light-theme .topbar nav a,
+body.light-theme .account-label {
+  color: #26352b;
 }
 
-#rescue-status {
-  margin-top: 12px;
-  font-weight: 600;
+body.light-theme .sidebar,
+body.light-theme .panel,
+body.light-theme .card,
+body.light-theme .route-card,
+body.light-theme .weather-panel,
+body.light-theme .safety-panel,
+body.light-theme .rescue-panel {
+  background: #ffffff;
+  color: #26352b;
+  border-color: #dce5d9;
 }
-/* Изображения в окне с описанием локации */
-.location-popup-image {
-  display: block;
-  width: 100%;
-  max-width: 280px;
-  height: 160px;
-  object-fit: cover;
+
+body.light-theme h1,
+body.light-theme h2,
+body.light-theme h3,
+body.light-theme p,
+body.light-theme label,
+body.light-theme .eyebrow {
+  color: #26352b;
+}
+
+body.light-theme input,
+body.light-theme select,
+body.light-theme textarea {
+  background: #f7faf5;
+  color: #26352b;
+  border-color: #cbd8c7;
+}
+
+body.light-theme .button-light,
+body.light-theme .theme-toggle {
+  background: #e7efe3;
+  color: #26352b;
+  border-color: #cbd8c7;
+}
+
+body.light-theme .button-outline {
+  color: #456b43;
+  border-color: #8eaa86;
+}
+
+body.light-theme .small-note,
+body.light-theme .disclaimer {
+  color: #647466;
+}
+
+body.light-theme footer {
+  background: #ffffff;
+  color: #26352b;
+  border-top: 1px solid #dce5d9;
+}
+
+body.light-theme footer span {
+  color: #647466;
+}
+
+body.light-theme .modal-card {
+  background: #ffffff;
+  color: #26352b;
+}
+
+body.light-theme .modal-card h2,
+body.light-theme .modal-card p,
+body.light-theme .modal-card label {
+  color: #26352b;
+}
+/* Исправление отображения переключателя темы */
+.account-actions {
+  flex-shrink: 0;
+}
+
+.theme-toggle {
+  display: flex !important;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  align-items: center;
+  justify-content: center;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: relative;
+  z-index: 1001;
+  color: #173729;
+  background: #edf3ec;
+  border: 1px solid #cbd8cb;
   border-radius: 10px;
-  margin-bottom: 12px;
+  font-size: 21px;
+  cursor: pointer;
+}
+/* Дополнительное оформление ночной темы */
+body:not(.light-theme) {
+  background: #101714;
+  color: #e8eee8;
+}
+
+body:not(.light-theme) .topbar,
+body:not(.light-theme) footer {
+  background: #17251d;
+  color: #e8eee8;
+  border-color: #34483a;
+}
+
+body:not(.light-theme) .topbar nav a,
+body:not(.light-theme) .brand,
+body:not(.light-theme) .account-label {
+  color: #e8eee8;
+}
+
+body:not(.light-theme) .panel,
+body:not(.light-theme) .route-card,
+body:not(.light-theme) .modal-card {
+  background: #1b2a21;
+  color: #e8eee8;
+  border-color: #34483a;
+}
+
+body:not(.light-theme) .panel h2,
+body:not(.light-theme) .route-card h3,
+body:not(.light-theme) .modal-card h2,
+body:not(.light-theme) .modal-card label {
+  color: #e8eee8;
+}
+
+body:not(.light-theme) .route-card p,
+body:not(.light-theme) .muted,
+body:not(.light-theme) .small-note {
+  color: #b6c7b9;
+}
+
+body:not(.light-theme) input,
+body:not(.light-theme) select,
+body:not(.light-theme) textarea,
+body:not(.light-theme) .ai-messages {
+  background: #24362a;
+  color: #ffffff;
+  border-color: #455c49;
+}
+
+body:not(.light-theme) .equipment-item,
+body:not(.light-theme) .assistant-message {
+  background: #263a2b;
+  color: #e8eee8;
+}
+
+body:not(.light-theme) .theme-toggle {
+  background: #263a2b;
+  color: #ffffff;
+  border-color: #455c49;
+}
+/* =================================
+   NOPEAK — ЦВЕТОВАЯ ПАЛИТРА ТЕМ
+================================= */
+
+/* ДНЕВНАЯ ТЕМА */
+body.light-theme {
+  background: #edf1e9;
+  color: #263b2e;
+}
+
+body.light-theme .topbar {
+  background: #fafbf7;
+  border-color: #dce5d8;
+}
+
+body.light-theme .sidebar {
+  background: #315943;
+  color: #ffffff;
+}
+
+body.light-theme .sidebar h1,
+body.light-theme .sidebar h2,
+body.light-theme .sidebar p,
+body.light-theme .sidebar .eyebrow,
+body.light-theme .sidebar label {
+  color: #ffffff;
+}
+
+body.light-theme .panel {
+  background: #ffffff;
+  border-color: #dce5d8;
+}
+
+body.light-theme .ai-panel {
+  background: #e5eee1;
+}
+
+body.light-theme .route-card {
+  background: #f8faf5;
+  border-color: #dce5d8;
+}
+
+body.light-theme .route-card:hover {
+  background: #eef4e9;
+  border-color: #9ab58f;
+}
+
+body.light-theme .equipment-item {
+  background: #eaf0e5;
+  color: #31513b;
+}
+
+body.light-theme .weather-panel {
+  background: #315943;
+  color: #ffffff;
+}
+
+body.light-theme .weather-panel .eyebrow,
+body.light-theme .weather-panel .weather-main span,
+body.light-theme .weather-panel .weather-details span {
+  color: #d4e5d0;
+}
+
+body.light-theme .ai-messages {
+  background: #f8faf5;
+}
+
+body.light-theme .assistant-message {
+  background: #e5eee1;
+  color: #263b2e;
+}
+
+body.light-theme .user-message {
+  background: #315943;
+  color: #ffffff;
+}
+
+body.light-theme input,
+body.light-theme select,
+body.light-theme textarea {
+  background: #f8faf5;
+  color: #263b2e;
+  border-color: #cbd8c7;
+}
+
+body.light-theme .button-primary {
+  background: #426f4d;
+}
+
+body.light-theme .button-outline {
+  color: #426f4d;
+  border-color: #91ad88;
+}
+
+body.light-theme footer {
+  background: #e3ebdf;
+  color: #526b57;
+}
+
+body.light-theme footer strong {
+  color: #315943;
+}
+
+
+/* НОЧНАЯ ТЕМА */
+body:not(.light-theme) {
+  background: #101914;
+  color: #e4ede3;
+}
+
+body:not(.light-theme) .topbar {
+  background: #17251c;
+  border-color: #304536;
+}
+
+body:not(.light-theme) .sidebar {
+  background: #1c3c2b;
+}
+
+body:not(.light-theme) .panel {
+  background: #1c2921;
+  border-color: #35483a;
+}
+
+body:not(.light-theme) .ai-panel {
+  background: #203329;
+}
+
+body:not(.light-theme) .route-card {
+  background: #24352a;
+  border-color: #3b5040;
+}
+
+body:not(.light-theme) .route-card:hover {
+  background: #2b4031;
+  border-color: #829f78;
+}
+
+body:not(.light-theme) .equipment-item {
+  background: #2b3d30;
+  color: #e4ede3;
+}
+
+body:not(.light-theme) .weather-panel {
+  background: #173e2b;
+  color: #ffffff;
+}
+
+body:not(.light-theme) .ai-messages {
+  background: #17251c;
+  border-color: #3b5040;
+}
+
+body:not(.light-theme) .assistant-message {
+  background: #304a37;
+  color: #eef5e9;
+}
+
+body:not(.light-theme) .user-message {
+  background: #557d50;
+  color: #ffffff;
+}
+
+body:not(.light-theme) input,
+body:not(.light-theme) select,
+body:not(.light-theme) textarea {
+  background: #24352a;
+  color: #eef5e9;
+  border-color: #49604b;
+}
+
+body:not(.light-theme) .button-primary {
+  background: #527c50;
+}
+
+body:not(.light-theme) .button-light,
+body:not(.light-theme) .theme-toggle {
+  background: #304636;
+  color: #eaf2e5;
+  border-color: #526a54;
+}
+
+body:not(.light-theme) footer {
+  background: #17251c;
+  color: #b5c8b5;
+  border-color: #35483a;
+}
+
+body:not(.light-theme) footer strong {
+  color: #b6d29d;
+}
+
+/* Общие акценты */
+.theme-toggle {
+  transition: background 0.25s, transform 0.25s;
+}
+
+.theme-toggle:hover {
+  transform: scale(1.08);
+}
+/* NOPEAK — более выразительная ночная палитра */
+
+body:not(.light-theme) {
+  background: #0d1512;
+  color: #e8eee8;
+}
+
+/* Верхняя панель */
+body:not(.light-theme) .topbar {
+  background: #151f19;
+  border-bottom: 1px solid #34483a;
+}
+
+/* Боковая панель */
+body:not(.light-theme) .sidebar {
+  background: linear-gradient(160deg, #244b35, #172f23 75%);
+  border: 1px solid #3b6046;
+}
+
+/* Основные карточки */
+body:not(.light-theme) .panel {
+  background: #202d25;
+  border: 1px solid #3b4d40;
+  box-shadow: 0 8px 24px #00000030;
+}
+
+/* Заголовки */
+body:not(.light-theme) .panel h2,
+body:not(.light-theme) .route-card h3 {
+  color: #e9f1e5;
+}
+
+/* Карточки маршрутов */
+body:not(.light-theme) .route-card {
+  background: linear-gradient(145deg, #2b3d30, #223329);
+  border-color: #49614c;
+}
+
+body:not(.light-theme) .route-card:hover {
+  background: #344b38;
+  border-color: #a0bd87;
+}
+
+/* AI */
+body:not(.light-theme) .ai-panel {
+  background: linear-gradient(135deg, #253b30, #1c2b23);
+  border-color: #49644e;
+}
+
+body:not(.light-theme) .ai-messages {
+  background: #131e18;
+  border-color: #405744;
+}
+
+body:not(.light-theme) .assistant-message {
+  background: #304d38;
+  color: #edf5e9;
+}
+
+/* Погода */
+body:not(.light-theme) .weather-panel {
+  background: linear-gradient(145deg, #1e5038, #142f25);
+  border: 1px solid #3c7050;
+}
+
+/* Безопасность */
+body:not(.light-theme) .safety-panel {
+  background: linear-gradient(145deg, #293b2e, #202d25);
+  border-color: #52684d;
+}
+
+/* SOS */
+body:not(.light-theme) .rescue-panel {
+  background: linear-gradient(145deg, #382b27, #292321);
+  border-color: #765044;
+}
+
+/* Экипировка */
+body:not(.light-theme) .equipment-item {
+  background: #34483a;
+  border: 1px solid #4a624c;
+  color: #e5eee1;
+}
+
+/* Поля ввода */
+body:not(.light-theme) input,
+body:not(.light-theme) select,
+body:not(.light-theme) textarea {
+  background: #17251d;
+  color: #edf4e9;
+  border-color: #4a624c;
+}
+
+/* Кнопки */
+body:not(.light-theme) .button-light,
+body:not(.light-theme) .theme-toggle {
+  background: #344b39;
+  color: #e8f0e3;
+  border-color: #60795d;
+}
+
+body:not(.light-theme) .button-outline {
+  color: #c4d9b6;
+  border-color: #718d6b;
+}
+
+/* Нижняя панель */
+body:not(.light-theme) footer {
+  background: #151f19;
+  border-color: #34483a;
+}
+
+/* Вспомогательные подписи */
+body:not(.light-theme) .muted,
+body:not(.light-theme) .small-note {
+  color: #b5c5b6;
+}
+/* =====================================
+   NOPEAK — GREEN & AMBER NIGHT DESIGN
+===================================== */
+
+/* Общий фон всего сайта */
+body:not(.light-theme) {
+  background:
+    radial-gradient(ellipse at 10% 5%, rgba(54, 104, 66, 0.28), transparent 38%),
+    radial-gradient(ellipse at 90% 30%, rgba(153, 91, 48, 0.12), transparent 35%),
+    radial-gradient(ellipse at 50% 100%, rgba(35, 87, 57, 0.2), transparent 45%),
+    linear-gradient(135deg, #0b1410 0%, #17271d 45%, #101914 100%);
+  background-attachment: fixed;
+}
+
+/* Верхняя панель */
+body:not(.light-theme) .topbar {
+  background: linear-gradient(100deg, #17251c, #203629, #19251e);
+  border-bottom: 1px solid #526448;
+}
+
+/* Логотип */
+body:not(.light-theme) .brand span {
+  color: #e5a66b;
+}
+
+/* Боковая панель */
+body:not(.light-theme) .sidebar {
+  background: linear-gradient(
+    145deg,
+    #315b3d 0%,
+    #23442f 45%,
+    #172e23 100%
+  );
+  border: 1px solid #58734f;
+  box-shadow: 0 12px 35px #00000035;
+}
+
+/* Основные панели */
+body:not(.light-theme) .panel {
+  background: linear-gradient(
+    145deg,
+    rgba(43, 62, 48, 0.97),
+    rgba(28, 43, 34, 0.98),
+    rgba(26, 38, 31, 0.98)
+  );
+  border: 1px solid #455b45;
+  box-shadow: 0 10px 30px #00000025;
+}
+
+/* Заголовки и небольшие акценты */
+body:not(.light-theme) .panel .eyebrow {
+  color: #d7a16f;
+}
+
+body:not(.light-theme) .panel h2 {
+  color: #f0f1e6;
+}
+
+/* Карточки маршрутов */
+body:not(.light-theme) .route-card {
+  background: linear-gradient(
+    135deg,
+    #344b38,
+    #293d30 55%,
+    #26352b
+  );
+  border: 1px solid #53684b;
+}
+
+body:not(.light-theme) .route-card:hover {
+  background: linear-gradient(135deg, #405b40, #354936);
+  border-color: #d69a62;
+}
+
+/* AI */
+body:not(.light-theme) .ai-panel {
+  background: linear-gradient(135deg, #304638, #20382c, #252e27);
+  border-color: #6c7650;
+}
+
+body:not(.light-theme) .ai-tag {
+  background: #59432f;
+  color: #f0c08d;
+}
+
+body:not(.light-theme) .ai-messages {
+  background: #15231b;
+  border-color: #52654a;
+}
+
+body:not(.light-theme) .assistant-message {
+  background: linear-gradient(135deg, #3b5940, #304936);
+  color: #f0f2e8;
+}
+
+body:not(.light-theme) .user-message {
+  background: linear-gradient(135deg, #a66b42, #875233);
+  color: #ffffff;
+}
+
+/* Погода */
+body:not(.light-theme) .weather-panel {
+  background: linear-gradient(
+    145deg,
+    #315f43,
+    #214632 55%,
+    #183327
+  );
+  border: 1px solid #668254;
+}
+
+body:not(.light-theme) .weather-panel .eyebrow {
+  color: #edbd8c;
+}
+
+/* Безопасность */
+body:not(.light-theme) .safety-panel {
+  background: linear-gradient(145deg, #354b36, #28392d, #253129);
+  border-color: #65734d;
+}
+
+/* Экстренная помощь */
+body:not(.light-theme) .rescue-panel {
+  background: linear-gradient(145deg, #49342b, #352922, #29231f);
+  border-color: #946344;
+}
+
+body:not(.light-theme) .rescue-panel .eyebrow {
+  color: #e9ae7b;
+}
+
+/* Экипировка */
+body:not(.light-theme) .equipment-item {
+  background: linear-gradient(135deg, #3b503d, #2c4032);
+  border: 1px solid #566c4c;
+  color: #edf0e5;
+}
+
+/* Кнопки */
+body:not(.light-theme) .button-primary {
+  background: linear-gradient(135deg, #648452, #456b48);
+  color: white;
+}
+
+body:not(.light-theme) .button-primary:hover {
+  background: linear-gradient(135deg, #d18b56, #a9683e);
+}
+
+body:not(.light-theme) .button-light,
+body:not(.light-theme) .theme-toggle {
+  background: linear-gradient(135deg, #3b513d, #293d30);
+  color: #f0d0a8;
+  border-color: #8a7654;
+}
+
+body:not(.light-theme) .button-outline {
+  border-color: #8d805c;
+  color: #e7c49c;
+}
+
+/* Значки сложности */
+body:not(.light-theme) .difficulty {
+  background: #344d38;
+  color: #c9dfb7;
+}
+
+body:not(.light-theme) .difficulty.medium {
+  background: #5b4930;
+  color: #f0c58c;
+}
+
+body:not(.light-theme) .difficulty.hard {
+  background: #56352d;
+  color: #f0a58c;
+}
+
+/* Поля ввода */
+body:not(.light-theme) input,
+body:not(.light-theme) select,
+body:not(.light-theme) textarea {
+  background: #19281f;
+  color: #f0f0e7;
+  border-color: #56674a;
+}
+
+/* Нижняя часть сайта */
+body:not(.light-theme) footer {
+  background: linear-gradient(100deg, #17251c, #26392b, #392b22);
+  border-color: #5a6045;
+}
+
+body:not(.light-theme) footer strong {
+  color: #e5a66b;
+}
+
+/* Акцент при наведении */
+body:not(.light-theme) .topbar nav a:hover,
+body:not(.light-theme) .text-button:hover {
+  color: #e6a36b;
+}
+
+/* Плавность перехода между темами */
+body,
+body * {
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.2s ease;
+}
+/* =====================================
+   NOPEAK — ORANGE ACCENTS DAY THEME
+===================================== */
+
+body.light-theme .brand span {
+  color: #c77b45;
+}
+
+/* Акценты заголовков */
+body.light-theme .panel .eyebrow {
+  color: #b87543;
+}
+
+/* Карточки маршрутов */
+body.light-theme .route-card {
+  background: linear-gradient(
+    135deg,
+    #fffdf8,
+    #f8f0e5
+  );
+}
+
+body.light-theme .route-card:hover {
+  background: linear-gradient(
+    135deg,
+    #fff5e8,
+    #f4e3d1
+  );
+  border-color: #d49a6d;
+}
+
+/* AI-панель */
+body.light-theme .ai-panel {
+  background: linear-gradient(
+    135deg,
+    #f3f0e5,
+    #f7e9dc,
+    #e8eee1
+  );
+  border-color: #dfc2a6;
+}
+
+body.light-theme .ai-tag {
+  background: #f4e2ce;
+  color: #a45f35;
+}
+
+body.light-theme .assistant-message {
+  background: #f4e5d5;
+  color: #59402f;
+}
+
+body.light-theme .user-message {
+  background: linear-gradient(135deg, #bd8050, #a9653e);
+  color: #ffffff;
+}
+
+/* Погода */
+body.light-theme .weather-panel {
+  background: linear-gradient(
+    145deg,
+    #426d4d,
+    #315943 60%,
+    #8b6748
+  );
+}
+
+/* Безопасность */
+body.light-theme .safety-panel {
+  background: linear-gradient(
+    135deg,
+    #ffffff,
+    #f3eee1
+  );
+  border-color: #ddc9a8;
+}
+
+body.light-theme .safety-panel .eyebrow {
+  color: #b87543;
+}
+
+/* Экстренная помощь */
+body.light-theme .rescue-panel {
+  background: linear-gradient(
+    145deg,
+    #fff5eb,
+    #f3dfd0
+  );
+  border-color: #d8a47f;
+}
+
+body.light-theme .rescue-panel .eyebrow {
+  color: #b5683e;
+}
+
+/* Экипировка */
+body.light-theme .equipment-item {
+  background: linear-gradient(
+    135deg,
+    #edf1e6,
+    #f5e8d9
+  );
+  border: 1px solid #e1d2bd;
+}
+
+/* Кнопки */
+body.light-theme .button-primary {
+  background: linear-gradient(135deg, #527c50, #bd8050);
+}
+
+body.light-theme .button-primary:hover {
+  background: linear-gradient(135deg, #c9844d, #a9653e);
+}
+
+body.light-theme .button-outline {
+  border-color: #c78a5e;
+  color: #a45f35;
+}
+
+body.light-theme .theme-toggle {
+  background: linear-gradient(135deg, #f6e5ce, #f0d4b7);
+  color: #a45f35;
+  border-color: #d6a477;
+}
+
+/* Нижняя часть сайта */
+body.light-theme footer {
+  background: linear-gradient(
+    100deg,
+    #e3ebdf,
+    #f2e7d9,
+    #e8e5d7
+  );
+  border-color: #dfc9ad;
+}
+
+body.light-theme footer strong {
+  color: #b87543;
+}
+
+/* Наведение на ссылки */
+body.light-theme .topbar nav a:hover,
+body.light-theme .text-button:hover {
+  color: #bd7544;
+}
+/* Возвращаем светлый контур кнопке местоположения */
+body:not(.light-theme) #my-location-button {
+  background: transparent !important;
+  color: #e8eee8 !important;
+  border: 1px solid #cbd8cb !important;
+}
+
+body:not(.light-theme) #my-location-button:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: #ffffff !important;
+}
+/* Кнопка местоположения — ночная тема */
+body:not(.light-theme) #my-location-button {
+  background: transparent !important;
+  background-image: none !important;
+  color: #f0f4ed !important;
+  border: 1px solid #dce8dc !important;
+  box-shadow: none !important;
+}
+
+body:not(.light-theme) #my-location-button:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border-color: #ffffff !important;
+}
+#my-location-button {
+  background: transparent !important;
+  background-image: none !important;
+  color: #e8eee8 !important;
+  border: 1px solid #cbd8cb !important;
+  box-shadow: none !important;
+}
+
+#my-location-button:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #ffffff !important;
+  border-color: #ffffff !important;
 }
