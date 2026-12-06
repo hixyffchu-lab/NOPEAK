@@ -587,6 +587,11 @@ app.get("/api/config", (_req, res) => {
 // ------------------------------
 
 async function getDatabaseData(locationName = "") {
+  console.log("Проверка внутри getDatabaseData:", {
+    url: Boolean(SUPABASE_URL),
+    key: Boolean(SUPABASE_KEY)
+  });
+
   if (!SUPABASE_URL || !SUPABASE_KEY) {
     throw new Error("Supabase не настроен. Проверь .env.");
   }
