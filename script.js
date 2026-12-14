@@ -1,6 +1,7 @@
 console.log("NOPEAK запущен");
 
 let routes = [];
+let selectedRiskRoute = null;
 
 let locations = [
   {id:"medeu",name:"Медеу",coords:[43.1579,77.0586],altitude:1691,distance:2,time:"1 ч",difficulty:"Лёгкий",description:"Высокогорный спортивный комплекс и отправная точка для прогулок в горах."},
@@ -1189,8 +1190,10 @@ const translated = routeKey ? t[routeKey] : null;
 
   $("routes-list").querySelectorAll("[data-route-index]").forEach(card => {
   card.addEventListener("click", () => {
-    const locationId = card.dataset.location;
+    selectedRiskRoute = items[Number(card.dataset.routeIndex)] || null;
+    renderRouteRiskIndicator();
 
+    const locationId = card.dataset.location;
     if (locationId) {
       focusLocation(locationId);
     } else {
@@ -1332,164 +1335,176 @@ const weatherCodes={0:"Ясно",1:"Преимущественно ясно",2:"
 let nopeakCurrentWeather = null;
 async function loadWeather() {
   const lang = localStorage.getItem("nopeak-language") || "ru";
-
-  const translations = {
-    ru: {
-      loading: "Загрузка…",
-      noData: "Нет данных",
-      unknown: "Условия уточняются",
-      wind: "Сильный ветер",
-      rain: "Осадки",
-      cold: "Очень низкая температура",
-      attention: "Обрати внимание",
-      mountain: "Проверь горный прогноз.",
-      updated: "Обновлено",
-      risk: "Есть погодные факторы",
-      normal: "Проверь прогноз",
-      riskText: "В городе отмечены погодные факторы риска. На высоте условия могут быть значительно суровее.",
-      normalText: "Это прогноз для Алматы, а не для конкретного маршрута. Перед походом проверь условия в горах.",
-      error: "Не удалось получить прогноз. Проверь погоду по официальным источникам.",
-      windLabel: "Ветер",
-      humidityLabel: "Влажность"
-    },
-    kk: {
-      loading: "Жүктелуде…",
-      noData: "Деректер жоқ",
-      unknown: "Ауа райы нақтылануда",
-      wind: "Қатты жел",
-      rain: "Жауын-шашын",
-      cold: "Өте төмен температура",
-      attention: "Назар аудар",
-      mountain: "Таудағы ауа райын тексер.",
-      updated: "Жаңартылды",
-      risk: "Ауа райы факторлары бар",
-      normal: "Болжамды тексер",
-      riskText: "Қалада ауа райына байланысты қауіп факторлары байқалады. Биіктікте жағдай әлдеқайда қатал болуы мүмкін.",
-      normalText: "Бұл Алматы қаласының болжамы, нақты маршруттың емес. Жорық алдында таудағы ауа райын тексер.",
-      error: "Болжамды алу мүмкін болмады. Ресми дереккөздерден ауа райын тексер.",
-      windLabel: "Жел",
-      humidityLabel: "Ылғалдылық"
-    },
-    en: {
-      loading: "Loading…",
-      noData: "No data",
-      unknown: "Conditions unavailable",
-      wind: "Strong wind",
-      rain: "Precipitation",
-      cold: "Very low temperature",
-      attention: "Attention",
-      mountain: "Check the mountain forecast.",
-      updated: "Updated",
-      risk: "Weather risk factors",
-      normal: "Check the forecast",
-      riskText: "Weather risk factors have been detected in the city. Conditions at higher elevations may be much harsher.",
-      normalText: "This is the forecast for Almaty, not a specific route. Check mountain conditions before hiking.",
-      error: "Could not retrieve the forecast. Check official weather sources.",
-      windLabel: "Wind",
-      humidityLabel: "Humidity"
-    }
+  const weatherText = {
+    ru: { loading:"Загрузка…", noData:"Нет данных", unknown:"Условия уточняются", wind:"Сильный ветер", rain:"Осадки", cold:"Очень низкая температура", attention:"Обрати внимание", mountain:"Проверь горные условия.", updated:"Обновлено", windLabel:"Ветер", humidityLabel:"Влажность", error:"Не удалось получить прогноз. Проверь официальные источники." },
+    kk: { loading:"Жүктелуде…", noData:"Деректер жоқ", unknown:"Жағдай нақтылануда", wind:"Қатты жел", rain:"Жауын-шашын", cold:"Өте төмен температура", attention:"Назар аудар", mountain:"Таудағы жағдайды тексер.", updated:"Жаңартылды", windLabel:"Жел", humidityLabel:"Ылғалдылық", error:"Болжам алынбады. Ресми дереккөздерді тексер." },
+    en: { loading:"Loading…", noData:"No data", unknown:"Conditions unavailable", wind:"Strong wind", rain:"Precipitation", cold:"Very low temperature", attention:"Attention", mountain:"Check mountain conditions.", updated:"Updated", windLabel:"Wind", humidityLabel:"Humidity", error:"Could not retrieve the forecast. Check official sources." }
   };
-
-  const weatherDescriptions = {
-    ru: {
-      0: "Ясно", 1: "Преимущественно ясно", 2: "Переменная облачность",
-      3: "Пасмурно", 45: "Туман", 48: "Изморозь",
-      51: "Лёгкая морось", 53: "Морось", 55: "Сильная морось",
-      56: "Ледяная морось", 57: "Сильная ледяная морось",
-      61: "Небольшой дождь", 63: "Дождь", 65: "Сильный дождь",
-      66: "Ледяной дождь", 67: "Сильный ледяной дождь",
-      71: "Небольшой снег", 73: "Снег", 75: "Сильный снег",
-      77: "Снежные зёрна", 80: "Ливень", 81: "Сильный ливень",
-      82: "Очень сильный ливень", 85: "Снегопад", 86: "Сильный снегопад",
-      95: "Гроза", 96: "Гроза с градом", 99: "Сильная гроза с градом"
-    },
-    kk: {
-      0: "Ашық", 1: "Көбіне ашық", 2: "Ала бұлтты",
-      3: "Бұлтты", 45: "Тұман", 48: "Қырау",
-      51: "Аздаған сіркіреме", 53: "Сіркіреме", 55: "Қатты сіркіреме",
-      56: "Мұзды сіркіреме", 57: "Қатты мұзды сіркіреме",
-      61: "Аздаған жаңбыр", 63: "Жаңбыр", 65: "Қатты жаңбыр",
-      66: "Мұзды жаңбыр", 67: "Қатты мұзды жаңбыр",
-      71: "Аздаған қар", 73: "Қар", 75: "Қатты қар",
-      77: "Қар түйіршіктері", 80: "Нөсер", 81: "Қатты нөсер",
-      82: "Өте қатты нөсер", 85: "Қарлы боран", 86: "Қатты қарлы боран",
-      95: "Найзағай", 96: "Бұршақ аралас найзағай", 99: "Қатты найзағай"
-    },
-    en: {
-      0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy",
-      3: "Overcast", 45: "Fog", 48: "Rime fog",
-      51: "Light drizzle", 53: "Drizzle", 55: "Heavy drizzle",
-      56: "Freezing drizzle", 57: "Heavy freezing drizzle",
-      61: "Slight rain", 63: "Rain", 65: "Heavy rain",
-      66: "Freezing rain", 67: "Heavy freezing rain",
-      71: "Slight snow", 73: "Snow", 75: "Heavy snow",
-      77: "Snow grains", 80: "Rain showers", 81: "Heavy showers",
-      82: "Violent showers", 85: "Snow showers", 86: "Heavy snow showers",
-      95: "Thunderstorm", 96: "Thunderstorm with hail", 99: "Severe thunderstorm with hail"
-    }
+  const descriptions = {
+    ru: {0:"Ясно",1:"Преимущественно ясно",2:"Переменная облачность",3:"Пасмурно",45:"Туман",48:"Изморозь",51:"Лёгкая морось",53:"Морось",55:"Сильная морось",56:"Ледяная морось",57:"Сильная ледяная морось",61:"Небольшой дождь",63:"Дождь",65:"Сильный дождь",66:"Ледяной дождь",67:"Сильный ледяной дождь",71:"Небольшой снег",73:"Снег",75:"Сильный снег",77:"Снежные зёрна",80:"Ливень",81:"Сильный ливень",82:"Очень сильный ливень",85:"Снегопад",86:"Сильный снегопад",95:"Гроза",96:"Гроза с градом",99:"Сильная гроза с градом"},
+    kk: {0:"Ашық",1:"Көбіне ашық",2:"Ала бұлтты",3:"Бұлтты",45:"Тұман",48:"Қырау",51:"Аздаған сіркіреме",53:"Сіркіреме",55:"Қатты сіркіреме",56:"Мұзды сіркіреме",57:"Қатты мұзды сіркіреме",61:"Аздаған жаңбыр",63:"Жаңбыр",65:"Қатты жаңбыр",66:"Мұзды жаңбыр",67:"Қатты мұзды жаңбыр",71:"Аздаған қар",73:"Қар",75:"Қатты қар",77:"Қар түйіршіктері",80:"Нөсер",81:"Қатты нөсер",82:"Өте қатты нөсер",85:"Қарлы боран",86:"Қатты қарлы боран",95:"Найзағай",96:"Бұршақ аралас найзағай",99:"Қатты найзағай"},
+    en: {0:"Clear sky",1:"Mainly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",48:"Rime fog",51:"Light drizzle",53:"Drizzle",55:"Heavy drizzle",56:"Freezing drizzle",57:"Heavy freezing drizzle",61:"Slight rain",63:"Rain",65:"Heavy rain",66:"Freezing rain",67:"Heavy freezing rain",71:"Slight snow",73:"Snow",75:"Heavy snow",77:"Snow grains",80:"Rain showers",81:"Heavy showers",82:"Violent showers",85:"Snow showers",86:"Heavy snow showers",95:"Thunderstorm",96:"Thunderstorm with hail",99:"Severe thunderstorm with hail"}
   };
-
-  const t = translations[lang] || translations.ru;
-  const descriptions = weatherDescriptions[lang] || weatherDescriptions.ru;
+  const t = weatherText[lang] || weatherText.ru;
+  const weatherDescriptions = descriptions[lang] || descriptions.ru;
 
   $("weather-description").textContent = t.loading;
   $("weather-alert").classList.add("hidden");
-
   document.querySelector(".weather-details div:nth-child(1) span").textContent = t.windLabel;
   document.querySelector(".weather-details div:nth-child(2) span").textContent = t.humidityLabel;
 
   try {
-    const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=43.2389&longitude=76.945&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m&timezone=Asia%2FAlmaty");
+    const response = await fetch("https://api.open-meteo.com/v1/forecast?latitude=43.2389&longitude=76.945&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m&timezone=Asia%2FAlmaty");
+    if (!response.ok) throw new Error("Weather request failed");
+    const data = await response.json();
+    const c = data.current;
 
-    if (!r.ok) throw Error();
-
-    const d = await r.json();
-    const c = d.current;
     nopeakCurrentWeather = {
-  temperature: c.temperature_2m,
-  feelsLike: c.apparent_temperature,
-  wind: c.wind_speed_10m,
-  humidity: c.relative_humidity_2m,
-  precipitation: c.precipitation,
-  description: descriptions[c.weather_code] || t.unknown,
-  updatedAt: new Date().toISOString(),
-  source: "Open-Meteo",
-  location: "Almaty"
-};
+      temperature: c.temperature_2m,
+      feelsLike: c.apparent_temperature,
+      wind: c.wind_speed_10m,
+      humidity: c.relative_humidity_2m,
+      precipitation: c.precipitation,
+      weatherCode: c.weather_code,
+      description: weatherDescriptions[c.weather_code] || t.unknown,
+      updatedAt: new Date().toISOString(),
+      source: "Open-Meteo",
+      location: "Almaty"
+    };
 
     $("weather-temp").textContent = `${Math.round(c.temperature_2m)}°`;
-    $("weather-description").textContent = descriptions[c.weather_code] || t.unknown;
+    $("weather-description").textContent = nopeakCurrentWeather.description;
     $("weather-wind").textContent = `${Math.round(c.wind_speed_10m)} km/h`;
     $("weather-humidity").textContent = `${c.relative_humidity_2m}%`;
 
     const warnings = [];
-
     if (c.wind_speed_10m >= 40) warnings.push(t.wind);
     if (c.precipitation > 0) warnings.push(t.rain);
     if (c.temperature_2m <= -15) warnings.push(t.cold);
 
     if (warnings.length) {
-      $("weather-alert").textContent =
-        `${t.attention}: ${warnings.join(", ")}. ${t.mountain}`;
+      $("weather-alert").textContent = `${t.attention}: ${warnings.join(", ")}. ${t.mountain}`;
       $("weather-alert").classList.remove("hidden");
     }
 
     const locale = lang === "kk" ? "kk-KZ" : lang === "en" ? "en-US" : "ru-RU";
+    $("weather-update-time").textContent = `${t.updated}: ${new Date().toLocaleTimeString(locale, {hour:"2-digit", minute:"2-digit"})}`;
 
-    $("weather-update-time").textContent =
-      `${t.updated}: ${new Date().toLocaleTimeString(locale, {
-        hour: "2-digit",
-        minute: "2-digit"
-      })}`;
-
-    $("risk-status").textContent = warnings.length ? t.risk : t.normal;
-    $("risk-description").textContent = warnings.length ? t.riskText : t.normalText;
-
-  } catch {
+    renderRouteRiskIndicator();
+  } catch (error) {
+    console.error("Ошибка загрузки погоды:", error);
+    nopeakCurrentWeather = null;
     $("weather-description").textContent = t.noData;
     $("weather-alert").textContent = t.error;
     $("weather-alert").classList.remove("hidden");
+    renderRouteRiskIndicator();
   }
+}
+
+function renderRouteRiskIndicator() {
+  const lang = localStorage.getItem("nopeak-language") || "ru";
+  const copy = {
+    ru: {
+      choose:"Выбери маршрут для оценки", prompt:"Нажми на карточку маршрута — оценка учтёт его сложность, высоту, набор высоты и доступные погодные данные Алматы.",
+      low:"Низкий", moderate:"Умеренный", high:"Высокий", extreme:"Критический",
+      summary:["По доступным параметрам выраженные факторы риска не выявлены.","Есть факторы, требующие дополнительного внимания при подготовке.","Сочетание параметров может существенно усложнить маршрут.","Сочетание факторов указывает на повышенную опасность. Рассмотри отказ от выхода."],
+      difficulty:["Сложность маршрута: лёгкая","Сложность маршрута: средняя","Сложность маршрута: высокая"],
+      altitude:"Высота локации: около {value} м", gain:"Набор высоты: около {value} м",
+      wind:"Сильный ветер в прогнозе Алматы", precip:"Осадки в прогнозе Алматы", cold:"Низкая температура в прогнозе Алматы", severe:"Неблагоприятное погодное явление в прогнозе Алматы",
+      weatherMissing:"Нет актуальных погодных данных Алматы — погодная часть оценки не рассчитана.",
+      disclaimer:"Ориентировочная модель по данным маршрута и погоде в городе Алматы. Не учитывает лавинную обстановку, состояние троп, закрытия, локальную погоду и реальные условия на высоте. Не является официальной оценкой безопасности."
+    },
+    kk: {
+      choose:"Бағалау үшін маршрутты таңда", prompt:"Маршрут карточкасын бас — бағалау оның күрделілігін, биіктігін, биіктік өсімін және Алматының қолжетімді ауа райы деректерін ескереді.",
+      low:"Төмен", moderate:"Орташа", high:"Жоғары", extreme:"Сыни",
+      summary:["Қолжетімді параметрлер бойынша айқын қауіп факторлары анықталмады.","Дайындық кезінде назар аударуды қажет ететін факторлар бар.","Параметрлердің үйлесімі маршрутты едәуір қиындатуы мүмкін.","Факторлар қауіптіліктің жоғары екенін көрсетеді. Жорықтан бас тартуды қарастыр."],
+      difficulty:["Маршрут күрделілігі: жеңіл","Маршрут күрделілігі: орташа","Маршрут күрделілігі: жоғары"],
+      altitude:"Орын биіктігі: шамамен {value} м", gain:"Биіктік өсімі: шамамен {value} м",
+      wind:"Алматы болжамында қатты жел", precip:"Алматы болжамында жауын-шашын", cold:"Алматы болжамында төмен температура", severe:"Алматы болжамында қолайсыз ауа райы құбылысы",
+      weatherMissing:"Алматының өзекті ауа райы деректері жоқ — ауа райы бөлігі есептелмеді.",
+      disclaimer:"Алматы қаласының ауа райы мен маршрут деректеріне негізделген шамамен модель. Қар көшкінін, соқпақ жағдайын, жабылуларды, жергілікті ауа райын және биіктіктегі нақты жағдайды қамтымайды. Ресми қауіпсіздік бағасы емес."
+    },
+    en: {
+      choose:"Choose a route to assess", prompt:"Select a route card. The estimate will consider its difficulty, altitude, elevation gain and available Almaty city weather data.",
+      low:"Low", moderate:"Moderate", high:"High", extreme:"Critical",
+      summary:["No pronounced risk factors were identified in the available parameters.","Some factors require additional attention during preparation.","The combination of parameters may make the route substantially more difficult.","The combination of factors indicates elevated danger. Consider not setting out."],
+      difficulty:["Route difficulty: easy","Route difficulty: moderate","Route difficulty: hard"],
+      altitude:"Location altitude: about {value} m", gain:"Elevation gain: about {value} m",
+      wind:"Strong wind in the Almaty forecast", precip:"Precipitation in the Almaty forecast", cold:"Low temperature in the Almaty forecast", severe:"Adverse weather event in the Almaty forecast",
+      weatherMissing:"Current Almaty weather data is unavailable — the weather part was not calculated.",
+      disclaimer:"An indicative model based on route data and Almaty city weather. It does not account for avalanche conditions, trail state, closures, local mountain weather or actual conditions at altitude. Not an official safety assessment."
+    }
+  };
+  const t = copy[lang] || copy.ru;
+  const route = selectedRiskRoute;
+
+  if (!route) {
+    $("risk-score").textContent = "—";
+    $("risk-level").textContent = t.choose;
+    $("risk-status").textContent = t.choose;
+    $("risk-description").textContent = t.prompt;
+    $("risk-factors").innerHTML = `<li>${escapeHtml(t.prompt)}</li>`;
+    $("risk-meter-fill").style.width = "0%";
+    const panel = document.querySelector(".risk-panel");
+    if (panel) panel.dataset.risk = "unknown";
+    const meter = document.querySelector(".risk-meter");
+    if (meter) meter.setAttribute("aria-valuenow", "0");
+    return;
+  }
+
+  const routeLocation = locations.find(loc =>
+    loc.databaseId === route.location_id || loc.name === route.locations?.name
+  );
+  const altitude = Number(routeLocation?.altitude) || 0;
+  const gain = Number(route.elevation_gain) || 0;
+  const difficulty = String(route.difficulty || "").toLocaleLowerCase();
+  let score = 0;
+  const factors = [];
+
+  if (difficulty.includes("слож") || difficulty.includes("hard") || difficulty.includes("күрделі")) {
+    score += 20; factors.push(t.difficulty[2]);
+  } else if (difficulty.includes("сред") || difficulty.includes("medium") || difficulty.includes("орташа")) {
+    score += 12; factors.push(t.difficulty[1]);
+  } else {
+    score += 5; factors.push(t.difficulty[0]);
+  }
+
+  if (altitude >= 2500) { score += 15; factors.push(t.altitude.replace("{value}", altitude)); }
+  else if (altitude >= 2200) { score += 10; factors.push(t.altitude.replace("{value}", altitude)); }
+  else if (altitude >= 1800) { score += 5; factors.push(t.altitude.replace("{value}", altitude)); }
+
+  if (gain >= 800) { score += 15; factors.push(t.gain.replace("{value}", gain)); }
+  else if (gain >= 500) { score += 10; factors.push(t.gain.replace("{value}", gain)); }
+  else if (gain >= 300) { score += 5; factors.push(t.gain.replace("{value}", gain)); }
+
+  if (nopeakCurrentWeather) {
+    const w = nopeakCurrentWeather;
+    if (w.wind >= 40) { score += 20; factors.push(t.wind); }
+    else if (w.wind >= 25) { score += 12; factors.push(t.wind); }
+    if (w.precipitation > 5) { score += 15; factors.push(t.precip); }
+    else if (w.precipitation > 0) { score += 8; factors.push(t.precip); }
+    if (w.temperature <= -15) { score += 15; factors.push(t.cold); }
+    else if (w.temperature <= -5) { score += 10; factors.push(t.cold); }
+    if ([65,67,75,82,86,95,96,99].includes(w.weatherCode)) { score += 15; factors.push(t.severe); }
+  } else {
+    factors.push(t.weatherMissing);
+  }
+
+  score = Math.min(100, score);
+  const level = score >= 75 ? "extreme" : score >= 50 ? "high" : score >= 25 ? "moderate" : "low";
+  const labels = {low:t.low, moderate:t.moderate, high:t.high, extreme:t.extreme};
+  const summaries = {low:t.summary[0], moderate:t.summary[1], high:t.summary[2], extreme:t.summary[3]};
+
+  $("risk-score").textContent = String(score);
+  $("risk-level").textContent = labels[level];
+  $("risk-status").textContent = summaries[level];
+  $("risk-description").textContent = t.disclaimer;
+  $("risk-factors").innerHTML = (factors.length ? factors : [t.prompt]).map(item => `<li>${escapeHtml(item)}</li>`).join("");
+  $("risk-meter-fill").style.width = `${score}%`;
+  const panel = document.querySelector(".risk-panel");
+  if (panel) panel.dataset.risk = level;
+  const meter = document.querySelector(".risk-meter");
+  if (meter) meter.setAttribute("aria-valuenow", String(score));
 }
 
 function renderEquipment() {
@@ -1659,6 +1674,7 @@ function openAIWindow() {
   const panel = document.querySelector(".ai-panel");
   panel.classList.remove("hidden", "ai-minimized");
   $("ai-launcher").classList.add("hidden");
+  setTimeout(() => $("ai-question")?.focus(), 80);
 }
 function minimizeAIWindow(){
   document.querySelector(".ai-panel").classList.toggle("ai-minimized");
@@ -2046,6 +2062,42 @@ function initRescue() {
   });
 }
 
+// ------------------------------
+// НОВОСТНАЯ ЛЕНТА NOPEAK
+// ------------------------------
+async function loadNews() {
+  const list = document.getElementById("news-list");
+  const status = document.getElementById("news-status");
+  if (!list || !status) return;
+  const lang = localStorage.getItem("nopeak-language") || "ru";
+  const labels = {
+    ru: {loading:"Загружаем новости…", empty:"Пока не удалось получить публикации. Попробуй обновить позже.", error:"Не удалось загрузить новости. Проверь подключение и попробуй ещё раз.", read:"Читать первоисточник ↗", date:"Дата не указана"},
+    kk: {loading:"Жаңалықтар жүктелуде…", empty:"Әзірге жарияланымдар алынбады. Кейінірек жаңартып көр.", error:"Жаңалықтарды жүктеу мүмкін болмады. Қосылымды тексер.", read:"Бастапқы дереккөзді оқу ↗", date:"Күні көрсетілмеген"},
+    en: {loading:"Loading news…", empty:"No publications could be retrieved. Try refreshing later.", error:"Could not load news. Check your connection and try again.", read:"Read original source ↗", date:"Date unavailable"}
+  };
+  const t = labels[lang] || labels.ru;
+  status.textContent = t.loading;
+  try {
+    const response = await fetch("/api/news", { headers: { "Accept": "application/json" } });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    const items = Array.isArray(data.items) ? data.items : [];
+    if (!items.length) { list.innerHTML = ""; status.textContent = t.empty; return; }
+    list.innerHTML = items.map(item => {
+      const title = escapeHtml(item.title || "NOPEAK News");
+      const summary = escapeHtml(item.summary || "");
+      const source = escapeHtml(item.source || "Источник");
+      const date = escapeHtml(item.date || t.date);
+      const url = /^https:\/\//i.test(item.url || "") ? item.url : "#";
+      return `<article class="news-card"><div class="news-card-meta"><span class="news-card-source">${source}</span><time>${date}</time></div><h3>${title}</h3><p>${summary}</p><a href="${url}" target="_blank" rel="noopener noreferrer">${t.read}</a></article>`;
+    }).join("");
+    status.textContent = data.updatedAt ? `${lang === "en" ? "Updated" : lang === "kk" ? "Жаңартылды" : "Обновлено"}: ${new Date(data.updatedAt).toLocaleString(lang === "kk" ? "kk-KZ" : lang === "en" ? "en-US" : "ru-RU")}` : "";
+  } catch (error) {
+    console.error("Ошибка новостной ленты:", error);
+    status.textContent = t.error;
+  }
+}
+
 function initEvents(){
   $("search-button").addEventListener("click",searchLocation);
   $("location-search").addEventListener("keydown",e=>{if(e.key==="Enter")searchLocation();});
@@ -2067,6 +2119,8 @@ function initEvents(){
   $("trails-button").addEventListener("click",loadTrails);
   $("slope-reset").addEventListener("click",resetSlope);
   $("refresh-weather").addEventListener("click",loadWeather);
+  const newsRefresh = document.getElementById("refresh-news");
+  if (newsRefresh) newsRefresh.addEventListener("click", loadNews);
   $("ai-form").addEventListener("submit",e=>{e.preventDefault();const q=$("ai-question").value.trim();if(!q)return;addMessage(q,"user");$("ai-question").value="";askAI(q);});
   $("ai-minimize").addEventListener("click",minimizeAIWindow);
   $("ai-close").addEventListener("click",closeAIWindow);
@@ -2102,6 +2156,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   initMap();
   renderFavorites();renderRoutes();renderEquipment();loadWeather();initAuth();initRescue();initEvents();setAuthMode("login");
   loadLocationsFromDatabase();
+  loadNews();
 });
 
 // ===============================
@@ -2188,9 +2243,32 @@ const nopeakTranslations = {
     slopeInitial: "Выбери две точки",
     slopeReset: "Сбросить",
     guestProfile: "Гость NOPEAK",
-    safetyTitle: "ПЕРЕД ВЫХОДОМ",
-    riskStatus: "Проверь условия",
-    riskDescription: "Погода в городе может отличаться от условий на высоте. Проверяй прогноз для конкретной локации.",
+    safetyTitle: "ИНДИКАТОР РИСКА МАРШРУТА",
+    riskStatus: "Выбери маршрут для оценки",
+    riskDescription: "Оценка учитывает параметры выбранного маршрута и доступные погодные данные Алматы.",
+    riskLow: "Низкий уровень",
+    riskModerate: "Умеренный уровень",
+    riskHigh: "Высокий уровень",
+    riskExtreme: "Очень высокий уровень",
+    riskUnavailable: "Нет данных",
+    riskLowDescription: "Сейчас городские погодные показатели без выраженных сигналов риска.",
+    riskModerateDescription: "Есть отдельные погодные факторы, требующие внимания.",
+    riskHighDescription: "Несколько погодных факторов могут осложнить пребывание на улице.",
+    riskExtremeDescription: "Выраженные неблагоприятные погодные факторы. Не полагайся на этот индекс при принятии решения о походе.",
+    riskCityOnly: "Индекс рассчитан по погоде в Алматы, а не по условиям на горном маршруте.",
+    riskNoFactors: "По используемым показателям выраженные факторы не выявлены.",
+    riskNoData: "Погодные данные не получены.",
+    riskUnavailableDescription: "Индекс не рассчитан: нет актуальных погодных данных.",
+    riskWindHigh: "Сильный ветер (40 км/ч и выше)",
+    riskWindModerate: "Заметный ветер (25–39 км/ч)",
+    riskWindLight: "Умеренный ветер (15–24 км/ч)",
+    riskPrecipHigh: "Интенсивные осадки",
+    riskPrecip: "Осадки",
+    riskColdHigh: "Очень низкая температура (−15 °C и ниже)",
+    riskCold: "Низкая температура (−5 °C и ниже)",
+    riskNearZero: "Температура около нуля или ниже",
+    riskHumidity: "Высокая влажность (90% и выше)",
+    riskSevereWeather: "Неблагоприятный погодный код (сильные осадки или гроза)",
     safetyTip1: "Сообщи близким свой маршрут",
     safetyTip2: "Проверь прогноз и предупреждения",
     safetyTip3: "Не выходи за пределы своих возможностей",
@@ -2285,9 +2363,32 @@ const nopeakTranslations = {
     slopeInitial: "Екі нүктені таңда",
     slopeReset: "Тазарту",
     guestProfile: "NOPEAK қонағы",
-    safetyTitle: "ЖОЛҒА ШЫҚПАС БҰРЫН",
-    riskStatus: "Жағдайды тексер",
-    riskDescription: "Қаладағы ауа райы таудағы жағдайдан өзгеше болуы мүмкін. Нақты орынның болжамын тексер.",
+    safetyTitle: "МАРШРУТ ҚАУПІ ИНДИКАТОРЫ",
+    riskStatus: "Бағалау үшін маршрутты таңда",
+    riskDescription: "Бағалау таңдалған маршрут параметрлері мен Алматының қолжетімді ауа райы деректерін ескереді.",
+    riskLow: "Төмен деңгей",
+    riskModerate: "Орташа деңгей",
+    riskHigh: "Жоғары деңгей",
+    riskExtreme: "Өте жоғары деңгей",
+    riskUnavailable: "Деректер жоқ",
+    riskLowDescription: "Қаладағы ауа райы көрсеткіштерінде айқын қауіп белгілері жоқ.",
+    riskModerateDescription: "Назар аударуды қажет ететін жекелеген ауа райы факторлары бар.",
+    riskHighDescription: "Бірнеше ауа райы факторы сыртта болуды қиындатуы мүмкін.",
+    riskExtremeDescription: "Қолайсыз ауа райы факторлары айқын. Жорық туралы шешімде бұл индекске ғана сүйенбе.",
+    riskCityOnly: "Индекс Алматы қаласының ауа райы бойынша есептелді, тау маршрутының жағдайын көрсетпейді.",
+    riskNoFactors: "Қолданылған көрсеткіштер бойынша айқын факторлар анықталмады.",
+    riskNoData: "Ауа райы деректері алынбады.",
+    riskUnavailableDescription: "Ағымдағы ауа райы деректері жоқ болғандықтан индекс есептелмеді.",
+    riskWindHigh: "Қатты жел (40 км/сағ және жоғары)",
+    riskWindModerate: "Едәуір жел (25–39 км/сағ)",
+    riskWindLight: "Қалыпты жел (15–24 км/сағ)",
+    riskPrecipHigh: "Қарқынды жауын-шашын",
+    riskPrecip: "Жауын-шашын",
+    riskColdHigh: "Өте төмен температура (−15 °C және төмен)",
+    riskCold: "Төмен температура (−5 °C және төмен)",
+    riskNearZero: "Температура нөлге жақын немесе төмен",
+    riskHumidity: "Жоғары ылғалдылық (90% және жоғары)",
+    riskSevereWeather: "Қолайсыз ауа райы коды (қатты жауын-шашын немесе найзағай)",
     safetyTip1: "Маршрутыңды жақындарыңа хабарла",
     safetyTip2: "Ауа райы болжамы мен ескертулерді тексер",
     safetyTip3: "Мүмкіндіктеріңді асыра бағалама",
@@ -2383,9 +2484,32 @@ const nopeakTranslations = {
     slopeInitial: "Select two points",
     slopeReset: "Reset",
     guestProfile: "NOPEAK Guest",
-    safetyTitle: "BEFORE YOU GO",
-    riskStatus: "Check conditions",
-    riskDescription: "Weather in the city may differ from conditions at altitude. Check the forecast for the specific location.",
+    safetyTitle: "ROUTE RISK INDICATOR",
+    riskStatus: "Choose a route to assess",
+    riskDescription: "The estimate uses the selected route parameters and available Almaty weather data.",
+    riskLow: "Low level",
+    riskModerate: "Moderate level",
+    riskHigh: "High level",
+    riskExtreme: "Very high level",
+    riskUnavailable: "No data",
+    riskLowDescription: "Current city weather indicators show no pronounced risk signals.",
+    riskModerateDescription: "Some weather factors require attention.",
+    riskHighDescription: "Several weather factors may make being outdoors more difficult.",
+    riskExtremeDescription: "Pronounced adverse weather factors. Do not rely on this index alone when deciding whether to hike.",
+    riskCityOnly: "This index uses weather in Almaty city, not conditions on a mountain route.",
+    riskNoFactors: "No pronounced factors were detected in the indicators used.",
+    riskNoData: "Weather data was not received.",
+    riskUnavailableDescription: "The index could not be calculated because current weather data is unavailable.",
+    riskWindHigh: "Strong wind (40 km/h or higher)",
+    riskWindModerate: "Notable wind (25–39 km/h)",
+    riskWindLight: "Moderate wind (15–24 km/h)",
+    riskPrecipHigh: "Heavy precipitation",
+    riskPrecip: "Precipitation",
+    riskColdHigh: "Very low temperature (−15 °C or lower)",
+    riskCold: "Low temperature (−5 °C or lower)",
+    riskNearZero: "Temperature near or below zero",
+    riskHumidity: "High humidity (90% or higher)",
+    riskSevereWeather: "Adverse weather code (heavy precipitation or thunderstorm)",
     safetyTip1: "Share your route with someone close to you",
     safetyTip2: "Check the forecast and warnings",
     safetyTip3: "Stay within your abilities",
@@ -2414,6 +2538,7 @@ function setNopeakLanguage(language) {
     'nav a[href="#routes-section"]': t.routes,
     'nav a[href="#assistant-section"]': t.ai,
     'nav a[href="#about"]': t.about,
+    'nav a[href="#news-section"]': t.news || (language === 'kk' ? 'Жаңалықтар' : language === 'en' ? 'News' : 'Новости'),
     '#auth-open': t.login,
     '#logout-button': t.logout,
     '#account-label': t.guest,
@@ -2549,7 +2674,38 @@ function setNopeakLanguage(language) {
   sortFilter.options[1].textContent = t.sortAltitude;
   sortFilter.options[2].textContent = t.sortDistance;
 
-  localStorage.setItem("nopeak-language", language);
+  const aboutContent = {
+    ru: {
+      eyebrow: "О ПРОЕКТЕ", title: "NOPEAK — цифровой помощник для гор Алматы",
+      intro: "NOPEAK — интерактивная платформа для подготовки к пешим маршрутам в горах Алматы. Проект объединяет карту горных локаций, сведения о маршрутах, погодную информацию и AI-помощника в одном интерфейсе.",
+      cards: [["Карта и локации","Поиск мест, просмотр точек на карте и изучение высоты."],["Маршруты","Просмотр доступных описаний, расстояний, продолжительности и набора высоты."],["Подготовка","Список базового снаряжения и ориентировочная оценка факторов риска маршрута."],["NOPEAK AI","Ответы на вопросы о маршрутах, экипировке и подготовке к походу."]],
+      note: "NOPEAK носит информационный характер и не заменяет официальные прогнозы, предупреждения, сведения о закрытии маршрутов и инструкции спасательных служб."
+    },
+    kk: {
+      eyebrow: "ЖОБА ТУРАЛЫ", title: "NOPEAK — Алматы тауларына арналған цифрлық көмекші",
+      intro: "NOPEAK — Алматы тауларындағы жаяу маршруттарға дайындалуға арналған интерактивті платформа. Жоба тау орындарының картасын, маршруттар туралы мәліметтерді, ауа райы ақпаратын және AI көмекшісін біріктіреді.",
+      cards: [["Карта және орындар","Орындарды іздеу, картадан нүктелерді көру және биіктікті зерттеу."],["Маршруттар","Маршрут сипаттамаларын, қашықтықты, ұзақтығын және биіктік өсімін қарау."],["Дайындық","Қажетті жабдықтар тізімі және маршрут қауіп факторларын шамамен бағалау."],["NOPEAK AI","Маршруттар, жабдықтар және жорыққа дайындық туралы жауаптар."]],
+      note: "NOPEAK ақпараттық сипатта. Ол ресми болжамдарды, ескертулерді, маршруттардың жабылуы туралы мәліметтерді және құтқару қызметінің нұсқауларын алмастырмайды."
+    },
+    en: {
+      eyebrow: "ABOUT THE PROJECT", title: "NOPEAK — a digital guide to the mountains of Almaty",
+      intro: "NOPEAK is an interactive platform for preparing for hiking routes in the mountains around Almaty. It brings together a mountain location map, route information, weather data and an AI assistant.",
+      cards: [["Map and locations","Find places, view map points and explore elevation."],["Routes","Review available route descriptions, distances, durations and elevation gain."],["Preparation","A basic equipment checklist and an indicative route risk assessment."],["NOPEAK AI","Answers about routes, equipment and hiking preparation."]],
+      note: "NOPEAK is informational and does not replace official forecasts, warnings, route-closure information or instructions from rescue services."
+    }
+  };
+  const about = aboutContent[language] || aboutContent.ru;
+  const aboutSection = document.querySelector("#about");
+  if (aboutSection) {
+    aboutSection.querySelector(".eyebrow").textContent = about.eyebrow;
+    aboutSection.querySelector("h2").textContent = about.title;
+    aboutSection.querySelector(":scope > p:not(.eyebrow)").textContent = about.intro;
+    aboutSection.querySelectorAll(".about-grid article").forEach((card, index) => {
+      card.querySelector("strong").textContent = about.cards[index][0];
+      card.querySelector("span").textContent = about.cards[index][1];
+    });
+    aboutSection.querySelector(".about-note").textContent = about.note;
+  }
   translateChatHistory(language);
   renderEquipment();
   renderRoutes();

@@ -22,20 +22,7 @@
     .nopeak-map-popup .popup-meta { color: #405148; line-height: 1.5; font-size: 13px; }
     .nopeak-map-popup .popup-fav { margin-top: 10px; border: 0; border-radius: 7px; padding: 7px 10px; background: #e8f0e2; color: #183126; cursor: pointer; }
 
-    /* Постоянное плавающее окно NOPEAK AI */
-    .ai-panel { position: fixed !important; right: 22px; bottom: 20px; z-index: 1500; width: min(390px, calc(100vw - 28px)); height: 480px; max-width: calc(100vw - 28px); max-height: calc(100vh - 40px); min-width: 280px; min-height: 220px; box-sizing: border-box; margin: 0 !important; display: flex; flex-direction: column; overflow: auto; resize: both; box-shadow: 0 12px 40px rgba(0,0,0,.28); border: 1px solid rgba(168,199,140,.35); }
-    .ai-panel .panel-heading { flex: 0 0 auto; gap: 10px; }
-    .ai-window-actions { display: flex; gap: 5px; }
-    .ai-window-button { width: 30px; height: 30px; border: 0; border-radius: 8px; cursor: pointer; font-size: 18px; line-height: 1; background: rgba(128,145,130,.16); color: inherit; }
-    .ai-panel > .muted { margin: 8px 0; font-size: 12px; }
-    .ai-panel .ai-messages { min-height: 90px; max-height: 300px; overflow-y: auto; }
-    .ai-panel .ai-form { display: flex; gap: 7px; }
-    .ai-panel .ai-form input { min-width: 0; flex: 1; }
-    .ai-panel.ai-minimized { max-height: none; height: auto; min-height: 0; resize: none; }
-    .ai-panel.ai-minimized > :not(.panel-heading) { display: none !important; }
-    .ai-launcher { position: fixed; right: 22px; bottom: 20px; z-index: 1501; border: 0; border-radius: 999px; padding: 13px 18px; background: #a8c78c; color: #12251d; font-weight: 700; box-shadow: 0 8px 28px rgba(0,0,0,.3); cursor: pointer; }
-    .ai-launcher.hidden { display: none; }
-    @media (max-width: 600px) { .ai-panel { right: 10px; bottom: 10px; width: calc(100vw - 20px); height: min(65vh, 520px); min-width: 0; resize: both; } .ai-launcher { right: 12px; bottom: 12px; } .ai-panel .ai-messages { max-height: 220px; } }
+
   </style>
 </head>
 <body>
@@ -43,7 +30,7 @@
   <a class="brand" href="#">NOPEAK<span>.</span></a>
   <nav>
     <a href="#map-section">Карта</a><a href="#routes-section">Маршруты</a>
-    <a href="#assistant-section">NOPEAK AI</a><a href="#about">О проекте</a>
+    <a href="#assistant-section">NOPEAK AI</a><a href="#news-section">Новости</a><a href="#about">О проекте</a>
   </nav>
  <div class="account-actions">
   <select id="language-select" class="language-select" aria-label="Выбрать язык">
@@ -191,6 +178,30 @@
       <div class="panel-heading"><div><p class="eyebrow">ПОДГОТОВКА</p><h2>Снаряжение для похода</h2></div></div>
       <div id="equipment-list" class="equipment-grid"></div>
     </section>
+
+    <section id="news-section" class="panel news-section">
+      <div class="panel-heading news-heading">
+        <div><p class="eyebrow">НОВОСТИ И ПРЕДУПРЕЖДЕНИЯ</p><h2>Новости гор и туризма</h2></div>
+        <button id="refresh-news" class="button button-outline" type="button">Обновить ↻</button>
+      </div>
+      <p class="muted news-intro">Публикации официальных ведомств и туристических источников Казахстана. Всегда переходи к первоисточнику для проверки важных предупреждений.</p>
+      <div id="news-status" class="small-note" aria-live="polite">Загружаем новости…</div>
+      <div id="news-list" class="news-grid"></div>
+      <div class="news-sources"><span>Источники:</span> <a href="https://www.gov.kz/org/emer-almaty?lang=ru" target="_blank" rel="noopener">ДЧС Алматы</a> · <a href="https://www.gov.kz/org/emer-alm?lang=ru" target="_blank" rel="noopener">ДЧС Алматинской области</a> · <a href="https://kazakhstan.travel/ru/news" target="_blank" rel="noopener">Kazakhstan.travel</a></div>
+    </section>
+
+    <section id="about" class="panel about-section">
+      <p class="eyebrow">О ПРОЕКТЕ</p>
+      <h2>NOPEAK — цифровой помощник для гор Алматы</h2>
+      <p>NOPEAK — интерактивная платформа для подготовки к пешим маршрутам в горах Алматы. Проект объединяет карту горных локаций, сведения о маршрутах, погодную информацию и AI-помощника в одном интерфейсе.</p>
+      <div class="about-grid">
+        <article><strong>Карта и локации</strong><span>Поиск мест, просмотр точек на карте и изучение высоты.</span></article>
+        <article><strong>Маршруты</strong><span>Просмотр доступных описаний, расстояний, продолжительности и набора высоты.</span></article>
+        <article><strong>Подготовка</strong><span>Список базового снаряжения и погодные факторы, которые стоит учитывать.</span></article>
+        <article><strong>NOPEAK AI</strong><span>Ответы на вопросы о маршрутах, экипировке и подготовке к походу.</span></article>
+      </div>
+      <p class="about-note">NOPEAK носит информационный характер и не заменяет официальные прогнозы, предупреждения, сведения о закрытии маршрутов и инструкции спасательных служб.</p>
+    </section>
   </div>
 
   <aside class="rightbar">
@@ -204,11 +215,39 @@
       <p id="weather-alert" class="alert hidden"></p>
       <div class="weather-footer"><span id="weather-update-time">Данные Open-Meteo</span><button id="refresh-weather" class="text-button">Обновить ↻</button></div>
     </section>
-    <section class="panel safety-panel">
-      <p class="eyebrow">ПЕРЕД ВЫХОДОМ</p><h2 id="risk-status">Проверь условия</h2>
-      <p id="risk-description">Погода в городе может отличаться от условий на высоте. Проверяй прогноз для конкретной локации.</p>
-      <ul class="safety-list"><li>Сообщи близким свой маршрут</li><li>Проверь прогноз и предупреждения</li><li>Не выходи за пределы своих возможностей</li></ul>
-    </section>
+    <section class="panel safety-panel risk-panel">
+  <p class="eyebrow">ИНДИКАТОР РИСКА МАРШРУТА</p>
+
+  <div class="risk-score-row">
+    <div>
+      <strong id="risk-score">—</strong>
+      <span>/100</span>
+    </div>
+    <span id="risk-level" class="risk-level">Выбери маршрут</span>
+  </div>
+
+  <div class="risk-meter" role="meter"
+       aria-label="Индекс риска маршрута"
+       aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <span id="risk-meter-fill"></span>
+  </div>
+
+  <h2 id="risk-status">Выбери маршрут для оценки</h2>
+
+  <p id="risk-description">
+    Оценка учитывает параметры выбранного маршрута и доступные погодные данные Алматы.
+  </p>
+
+  <ul id="risk-factors" class="safety-list">
+    <li>Выбери карточку маршрута.</li>
+  </ul>
+
+  <p class="risk-disclaimer">
+    Оценка ориентировочная. Она не учитывает лавинную обстановку,
+    локальную погоду, закрытия маршрутов и фактическое состояние троп.
+    Не заменяет официальные предупреждения.
+  </p>
+</section>
     <section id="rescue-section" class="panel rescue-panel">
       <p class="eyebrow">ЭКСТРЕННАЯ СИТУАЦИЯ</p><h2>Нужна помощь?</h2>
       <p>При угрозе жизни или здоровью звони в экстренную службу.</p>
@@ -224,7 +263,7 @@
 </main>
 <button id="ai-launcher" class="ai-launcher hidden" type="button">✦ Открыть NOPEAK AI</button>
 
-<footer id="about">
+<footer>
   <strong>NOPEAK.</strong>
   <span class="footer-tagline">Ближе к вершинам. Ближе к себе.</span>
   <span class="footer-disclaimer">Информация носит справочный характер. Проверяй официальные предупреждения перед походом.</span>

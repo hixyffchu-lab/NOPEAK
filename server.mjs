@@ -942,6 +942,85 @@ ${JSON.stringify(messages)}
 // ------------------------------
 // ЗАПУСК СЕРВЕРА — ТОЛЬКО ОДИН РАЗ
 // ------------------------------
+// ------------------------------
+// НОВОСТИ NOPEAK — официальные интернет-источники
+// ВСТАВИТЬ ПЕРЕД БЛОКОМ «ЗАПУСК СЕРВЕРА»
+// ------------------------------
+function cleanNewsText(value = "") {
+  return String(value)
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+async function readNewsSource(source) {
+  const response = await fetch(source.url, {
+    headers: { "User-Agent": "NOPEAK-News/1.0", "Accept": "text/html" },
+    signal: AbortSignal.timeout(10000)
+  });
+  if (!response.ok) throw new Error(`${source.name}: HTTP ${response.status}`);
+  const html = await response.text();
+  const items = [];
+  const anchorRegex = /<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
+  let match;
+  const relevant = /гор|поход|туризм|турист|маршрут|лавин|сель|шторм|снег|безопасност|спасател|алмат|тау|mountain|hike|touris|avalanche|mudflow|trail|freeride/i;
+
+  while ((match = anchorRegex.exec(html)) !== null) {
+    const href = match[1];
+    const title = cleanNewsText(match[2]);
+    if (title.length < 24 || title.length > 260 || !relevant.test(title)) continue;
+    let url;
+    try { url = new URL(href, source.url).href; } catch { continue; }
+    if (!url.startsWith("https://") || items.some(item => item.url === url)) continue;
+    if (source.name === "Kazakhstan.travel" && !/kazakhstan\.travel\/(ru\/)?news\//i.test(url)) continue;
+    if (source.name !== "Kazakhstan.travel" && !/gov\.kz\/org\/emer-/i.test(url)) continue;
+
+    const context = html.slice(Math.max(0, match.index - 450), Math.min(html.length, anchorRegex.lastIndex + 450));
+    const dateMatch = context.match(/(?:\d{1,2}[./-]\d{1,2}[./-]\d{4}|\d{1,2}\s+[А-Яа-яЁё]+\s+\d{4})/);
+    const descriptionMatch = context.match(/<meta[^>]+(?:name|property)=["'](?:description|og:description)["'][^>]+content=["']([^"']+)/i);
+    items.push({
+      title,
+      summary: descriptionMatch ? cleanNewsText(descriptionMatch[1]).slice(0, 260) : "Открой публикацию, чтобы прочитать подробности в первоисточнике.",
+      date: dateMatch ? dateMatch[0] : "",
+      source: source.name,
+      url
+    });
+    if (items.length >= 12) break;
+  }
+  return items;
+}
+
+app.get("/api/news", async (_req, res) => {
+  const sources = [
+    { name: "ДЧС Алматы", url: "https://www.gov.kz/org/emer-almaty?lang=ru" },
+    { name: "ДЧС Алматинской области", url: "https://www.gov.kz/org/emer-alm?lang=ru" },
+    { name: "Kazakhstan.travel", url: "https://kazakhstan.travel/ru/news" }
+  ];
+  const results = await Promise.allSettled(sources.map(readNewsSource));
+  const items = results.flatMap(result => result.status === "fulfilled" ? result.value : []);
+  const unique = [...new Map(items.map(item => [item.url, item])).values()]
+    .sort((a, b) => {
+      const da = Date.parse(a.date) || 0;
+      const db = Date.parse(b.date) || 0;
+      return db - da;
+    })
+    .slice(0, 18);
+  if (!unique.length) {
+    console.error("NOPEAK news: all sources unavailable or no matching articles found.");
+    return res.status(502).json({ items: [], error: "Источники временно недоступны." });
+  }
+  res.set("Cache-Control", "public, max-age=300");
+  res.json({ items: unique, updatedAt: new Date().toISOString() });
+});
+
 
 app.listen(PORT, () => {
   console.log(`NOPEAK server listening on port ${PORT}`);
