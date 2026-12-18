@@ -1,4 +1,3 @@
-
 import express from "express";
 import dotenv from "dotenv";
 import helmet from "helmet";
@@ -15,6 +14,22 @@ const PORT = process.env.PORT || 3000;
 app.disable("x-powered-by");
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json({ limit: "10kb" }));
+
+// Временная диагностика запросов на Render.
+app.use((req, res, next) => {
+  const startedAt = Date.now();
+  console.log(`[HTTP] -> ${req.method} ${req.originalUrl}`);
+  res.on("finish", () => {
+    console.log(`[HTTP] <- ${req.method} ${req.originalUrl} ${res.statusCode} ${Date.now() - startedAt}ms`);
+  });
+  res.on("close", () => {
+    if (!res.writableFinished) {
+      console.warn(`[HTTP] !! connection closed early: ${req.method} ${req.originalUrl}`);
+    }
+  });
+  next();
+});
+
 app.use(express.static(".", { dotfiles: "ignore" }));
 
 const chatLimiter = rateLimit({
@@ -1022,6 +1037,18 @@ app.get("/api/news", async (_req, res) => {
 });
 
 
-app.listen(PORT, () => {
-  console.log(`NOPEAK server listening on port ${PORT}`);
+// Общий обработчик ошибок Express: пишет подробности в Application Logs.
+app.use((error, req, res, next) => {
+  console.error(`[EXPRESS ERROR] ${req.method} ${req.originalUrl}`, error?.stack || error);
+  if (res.headersSent) return next(error);
+  res.status(500).json({ error: "Внутренняя ошибка сервера NOPEAK." });
+});
+
+const server = app.listen(PORT, "0.0.0.0", () => {
+  console.log(`NOPEAK server listening on 0.0.0.0:${PORT}`);
+});
+
+server.on("error", (error) => {
+  console.error("NOPEAK server startup error:", error);
+  process.exitCode = 1;
 });
